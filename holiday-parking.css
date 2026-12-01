@@ -1,0 +1,32 @@
+.holiday-parking[hidden] { display: none !important; }
+.holiday-parking {
+  box-sizing: border-box;
+  flex: 1 1 100%;
+  width: 100%;
+  min-width: 0;
+  margin-block-start: .8rem;
+  padding: .7rem .8rem .35rem;
+  border-radius: 6px;
+  border-inline-start: 4px solid #771f30;
+  background: #ffe9ad;
+  color: #382317;
+}
+.holiday-parking p {
+  margin: 0;
+  font-size: .9rem;
+  line-height: 1.5;
+}
+.holiday-parking p + p { margin-block-start: .25rem; }
+.holiday-parking a {
+  display: inline-flex;
+  align-items: center;
+  gap: .35em;
+  min-height: 44px;
+  padding: 0;
+  color: #67162a;
+  font-size: .9rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+@media print { .holiday-parking { display: none !important; } }
