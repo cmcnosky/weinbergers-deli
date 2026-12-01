@@ -1,0 +1,25 @@
+{
+  "name": "Weinberger’s Deli",
+  "short_name": "Weinberger’s",
+  "description": "Browse Weinberger’s Deli’s full menu, customize a sandwich, save favorites, and see pickup details.",
+  "id": "./",
+  "start_url": "./?source=home-screen",
+  "scope": "../../",
+  "display": "standalone",
+  "background_color": "#f8cc46",
+  "theme_color": "#67162a",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
