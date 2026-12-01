@@ -1,0 +1,76 @@
+/* Keep browsing distinct from the restaurant's live order destinations. */
+.guest-quick-order {
+  margin: .65rem 4% .75rem;
+  padding: .5rem;
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: .48rem;
+  background: #fff8e6;
+  border: 1px solid #dcc79b;
+  border-radius: 10px;
+}
+.guest-quick-order a, .guest-journey-contact a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: .39rem .45rem;
+  border: 1px solid #6a192b;
+  border-radius: 7px;
+  color: #6a192b;
+  font: 750 .88rem/1.18 system-ui,sans-serif;
+  text-align: center;
+  text-decoration: none;
+}
+.guest-quick-order a:last-child, .guest-journey-contact a:first-child {
+  background: #6a192b;
+  color: #fffdf6;
+}
+.guest-quick-order a:hover, .guest-journey-contact a:hover { text-decoration: underline; }
+.guest-quick-order a:focus-visible,.guest-journey-contact a:focus-visible,.deli-order-options a:focus-visible { outline: 3px solid #30200e; outline-offset: 2px; }
+.guest-journey-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+  align-items: center;
+  margin: .9rem 0 .1rem;
+}
+.guest-journey-contact a { padding-inline: .75rem; }
+.guest-journey-explainer { margin: .45rem 0 0; max-width: 53ch; line-height: 1.4; }
+.guest-journey-account { display: inline-block; margin: .7rem 0 .2rem; }
+.menu-page .holiday-parking { margin-inline: max(.75rem, 2%); }
+.deli-order-options.deli-order-options-featured {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: .42rem;
+  margin-block: .8rem .95rem;
+  border-color: #d5b877;
+  padding: .7rem .8rem .65rem;
+}
+.deli-order-options-featured h2 { font-size: 1.19rem; }
+.deli-order-options-featured > div > p { max-width: 60ch; }
+.deli-order-options-featured ul { gap: .35rem; }
+.deli-order-options-featured li a {
+  justify-content: center;
+  padding: .2rem .55rem;
+  border: 1px solid #cfb78d;
+  border-radius: 5px;
+  text-decoration: none;
+  line-height: 1.2;
+  text-align: center;
+}
+.deli-order-options-featured li a:hover { text-decoration: underline; }
+.deli-order-options-featured li:first-child a { border-color: #6a192b; }
+.menu-page #ordering-alert { margin: .65rem 0; }
+@media (min-width: 760px) {
+  .guest-quick-order { width: min(430px,92%); }
+  .deli-order-options.deli-order-options-featured {
+    grid-template-columns: minmax(0,1fr) minmax(0,auto);
+    gap: .45rem 1rem;
+  }
+}
+@media print { .guest-quick-order,.guest-journey-contact { display: none; } }
+@media (max-width: 360px) {
+  .menu-page .header > .brand img { width: 86px; }
+  .menu-page .header > .account-menu .account-menu__toggle { min-width: 72px; padding-inline: 6px; }
+}

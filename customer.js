@@ -602,8 +602,8 @@ async function refresh(){
   orderingAlert.hidden=!response.connection_error&&!browsingOnly&&!closed&&!paused;
   const savedBag=cart.length>0;
   orderingAlert.textContent=response.connection_error?'Live ordering is temporarily unavailable.'+(savedBag?' Your bag is saved.':''):closed?'Online pickup is currently closed.'+(savedBag?' Your bag stays saved.':''):paused?'New checkouts are paused.'+(savedBag?' Your bag stays saved.':'')+' Any secure payment page you already opened remains available until it expires.':'';
-  if(!response.connection_error&&browsingOnly){
-   orderingAlert.textContent='Browse and customize here. For current ordering, use ';
+  if(browsingOnly){
+   orderingAlert.textContent=(savedBag?'Your bag is saved here. ':'')+'For current prices and to place an order, use ';
    const link=document.createElement('a');link.href=officialOrderURL;link.target='_blank';link.rel='noopener';link.textContent='Weinberger’s ordering site';orderingAlert.append(link,'.');
   }
   renderMenu();renderBag();if(initialItem){const id=initialItem;initialItem='';initialComparison=false;if(item(id))openProduct(id,null,'none');else{urlItem='';syncDiscoveryURL('replace')}}else if(initialComparison){initialComparison=false;showComparison()}
