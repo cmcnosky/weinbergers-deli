@@ -82,7 +82,17 @@ function removalToast(name){
 function replaceDialog(html){const active=document.activeElement,activeId=active?.id,focusKeys=['action','qty','delta','edit','remove','compare','reorder','status'].filter(key=>active?.dataset?.[key]!==undefined),focusValues=Object.fromEntries(focusKeys.map(key=>[key,active.dataset[key]]));$('#dialog-content').innerHTML=html;const feedback=document.createElement('p');feedback.id='dialog-feedback';feedback.className='info-line';feedback.setAttribute('role','alert');feedback.hidden=true;const modalHead=dialog.querySelector('.modal-head');modalHead?.insertAdjacentElement('afterend',feedback);const target=[...dialog.querySelectorAll('button,input,select,textarea,a[href]')].find(node=>activeId?node.id===activeId:focusKeys.length&&focusKeys.every(key=>node.dataset?.[key]===focusValues[key]))||dialog.querySelector('[data-action="close"],button,input');target?.focus({preventScroll:true})}
 function selectBottomNav(view=savedOnly?'saved':'menu'){document.querySelectorAll('.bottom-nav button').forEach(button=>{const selected=button.dataset.view===view;button.classList.toggle('selected',selected);if(button.dataset.view){if(selected)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current')}})}
 function restoreDialogFocus(target){if(!target?.isConnected)return;const attempt=()=>{const active=document.activeElement,stale=!active||active===document.body||active===document.documentElement||!active.isConnected||active.closest?.('dialog:not([open])');if(!dialog.open&&target.isConnected&&stale)target.focus({preventScroll:true})};attempt();requestAnimationFrame(attempt);setTimeout(attempt,50)}
-function open(html,view){viewRequestGeneration++;if(view!=='product'&&urlItem){urlItem='';syncDiscoveryURL('replace')}if(view!=='status'&&trackedOrder){statusRequestGeneration++;trackedOrder=null;trackedOrderSignature=''}const wasOpen=dialog.open;if(!wasOpen){lastFocus=Date.now()-interactionAt<1500&&interactionOpener?.isConnected?interactionOpener:document.activeElement;interactionOpener=null}replaceDialog(html);dialog.dataset.view=view;if(!wasOpen){dialog.showModal();dialog.querySelector('button,input')?.focus({preventScroll:true})}if(removedLine)removalToast(removedLine.name)}function close(fromHistory=false){const wasOpen=dialog.open,returnFocus=wasOpen?lastFocus:null,closesSharedItem=dialog.dataset?.view==='product'&&urlItem,rehomeUndo=removedLine;viewRequestGeneration++;statusRequestGeneration++;if(wasOpen)dialog.close();trackedOrder=null;trackedOrderSignature='';if(closesSharedItem&&!fromHistory){urlItem='';syncDiscoveryURL('replace')}if(rehomeUndo)removalToast(rehomeUndo.name);selectBottomNav();restoreDialogFocus(returnFocus)}
+function leaveProductURL(){
+ urlItem='';
+ // An in-app item has a menu entry immediately behind it. Return to that
+ // entry so that reopening sandwiches doesn't build duplicate menu pages.
+ if(document.body.classList.contains('ordering-app')&&window.history.state?.deliProduct){
+  window.history.back();
+ }else{
+  syncDiscoveryURL('replace');
+ }
+}
+function open(html,view){viewRequestGeneration++;if(view!=='product'&&urlItem)leaveProductURL();if(view!=='status'&&trackedOrder){statusRequestGeneration++;trackedOrder=null;trackedOrderSignature=''}const wasOpen=dialog.open;if(!wasOpen){lastFocus=Date.now()-interactionAt<1500&&interactionOpener?.isConnected?interactionOpener:document.activeElement;interactionOpener=null}replaceDialog(html);dialog.dataset.view=view;if(!wasOpen){dialog.showModal();dialog.querySelector('button,input')?.focus({preventScroll:true})}if(removedLine)removalToast(removedLine.name)}function close(fromHistory=false){const wasOpen=dialog.open,returnFocus=wasOpen?lastFocus:null,closesSharedItem=dialog.dataset?.view==='product'&&urlItem,rehomeUndo=removedLine;viewRequestGeneration++;statusRequestGeneration++;if(wasOpen)dialog.close();trackedOrder=null;trackedOrderSignature='';if(closesSharedItem&&!fromHistory)leaveProductURL();if(rehomeUndo)removalToast(rehomeUndo.name);selectBottomNav();restoreDialogFocus(returnFocus)}
 function cancelDialog(event){event.preventDefault();close()}
 dialog.addEventListener('cancel',cancelDialog);
 const head=title=>`<div class="modal-head"><h2 id="dialog-title">${title}</h2><button class="close" data-action="close" aria-label="Close dialog">×</button></div>`;
@@ -520,6 +530,16 @@ function syncDiscoveryURL(historyMode='replace'){
  for(const [key,value] of Object.entries({q:query,include:discoveryFilters.include,exclude:discoveryFilters.exclude,max:discoveryFilters.max,category:category==='All'?'':category,compare:compared.join(','),sort:sortMode==='menu'?'':sortMode,saved:savedOnly?'1':'',item:urlItem}))value?params.set(key,value):params.delete(key);
  const suffix=params.toString(),next=location.pathname+(suffix?'?'+suffix:'')+location.hash,current=location.pathname+location.search+location.hash;
  if(historyMode==='none'||next===current)return;
+ if(document.body.classList.contains('ordering-app')){
+  // A filter or tab updates the current menu. Only opening an item adds a
+  // history entry so that the browser Back button can close its detail view.
+  if(historyMode==='push'&&urlItem&&!window.history.state?.deliProduct){
+   window.history.pushState({deliProduct:true},'',next);
+  }else{
+   window.history.replaceState(urlItem?window.history.state:null,'',next);
+  }
+  return;
+ }
  window.history[historyMode==='push'?'pushState':'replaceState'](null,'',next);
 }
 

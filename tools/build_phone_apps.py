@@ -19,7 +19,7 @@ for slug, (platform, card) in PLATFORMS.items():
     html = html.replace('The Weinberger’s sign on the brick storefront in Grapevine and Gayle’s Super Reuben on deli paper, side by side.', 'Weinberger’s Deli sandwich menu for ' + platform + '.')
     for script in ['customer.js', 'site-content.js', 'offline.js', 'account-menu.js']:
         html = re.sub(re.escape(script) + r'\?v=[\d-]+', script + '?v=20261201-8', html)
-    html = html.replace('customer.js?v=20261201-8', 'customer.js?v=20261201-10')
+    html = html.replace('customer.js?v=20261201-8', 'customer.js?v=20261201-11')
     html = html.replace('</head>', '<link rel="stylesheet" href="apps/ordering-v2.css"/></head>')
     html = html.replace('<script defer="" src="customer.js', '<script defer src="apps/route-v3.js"></script><script defer="" src="customer.js')
     html = html.replace('href="#menu"', 'href="' + PUBLIC + f'apps/{slug}/#menu"')
