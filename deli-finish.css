@@ -30,9 +30,9 @@
     letter-spacing: .035em;
   }
 
-  .guest-page .guest-utility {
+  body.guest-page[data-cms-page] .guest-utility {
     background: var(--deli-banner);
-    color: var(--red);
+    color: #67162a;
     border-bottom: 1px solid var(--deli-banner-rule);
     font: 550 .875rem/1.35 var(--sans);
   }
