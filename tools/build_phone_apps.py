@@ -14,6 +14,15 @@ for slug, (platform, card) in PLATFORMS.items():
     html = (ROOT / "mobile.html").read_text()
     html = html.replace('<meta charset="utf-8"/>', '<meta charset="utf-8"/><base href="../../"/>')
     html = html.replace('width=device-width, initial-scale=1', 'width=device-width, initial-scale=1, viewport-fit=cover')
+    html = html.replace(
+        '<meta content="#67162a" name="theme-color"/>',
+        '<meta content="#67162a" name="theme-color"/>'
+        '<meta content="yes" name="apple-mobile-web-app-capable"/>'
+        '<meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>'
+        '<meta content="Weinberger’s" name="apple-mobile-web-app-title"/>'
+        '<link href="apps/try/manifest.webmanifest" rel="manifest"/>'
+        '<link href="apps/try/icon-192.png" rel="apple-touch-icon"/>',
+    )
     html = html.replace('class="embedded" data-cms-page', f'class="embedded ordering-app" data-platform="{slug}" data-cms-page')
     html = html.replace(PUBLIC + 'mobile.html', url)
     html = html.replace('Weinberger’s Deli — Chicago deli. Grapevine, Texas.', f'Weinberger’s Deli · {platform} menu')
