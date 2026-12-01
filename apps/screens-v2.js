@@ -51,8 +51,15 @@
       if (id === 'beef') addHit('preparation', 3, 67, 94, 18, 'View preparation selection');
       if (id === 'orders') addHit('menu', 5, 61, 90, 13, 'Browse menu');
     } else {
-      if (['menu', 'browse', 'saved', 'visit'].includes(id)) {
-        for (const [tab, left] of [['menu',0], ['saved',25], ['visit',75]]) {
+      if (id === 'bag') {
+        addHit(bagOrigin, 1.7, 6.4, 11, 5.8, 'Close bag');
+        addHit('menu', 9, 57, 82, 8, 'Browse menu');
+        return;
+      }
+      if (id === 'orders') addHit('menu', 9, 60, 82, 8, 'Start an order');
+      if (['menu', 'browse', 'saved', 'orders', 'visit'].includes(id)) {
+        addHit('bag', 83, 7, 14, 6.8);
+        for (const [tab, left] of [['menu',0], ['saved',25], ['orders',50], ['visit',75]]) {
           if (tab !== id) addHit(tab, left, 88, 25, 10.2);
         }
       }
