@@ -2,10 +2,10 @@
    the entire page into a yellow sign or putting a red box around each control. */
 @media screen {
   body[data-cms-page] {
-    --deli-cream: #f7f2e9;
-    --deli-paper: #fffcf7;
-    --deli-soft: #efe5d7;
-    --deli-rule: #d9c7bb;
+    --deli-cream: #fff0c9;
+    --deli-paper: #fff9eb;
+    --deli-soft: #f6e8ca;
+    --deli-rule: #dfcda9;
     --deli-heading: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
     --house-paper: var(--deli-paper);
     --section-rule: 1px solid var(--deli-rule);
@@ -213,4 +213,33 @@
 }
 @media screen and (max-width: 780px) {
   :is(.menu-page,.embedded) .menu-tools .quick-ingredients { flex-wrap: wrap; overflow: visible; }
+}
+
+
+/* Pale deli-paper color; reduce gaps, not the tappable areas. */
+@media screen {
+  .home-counter-page .counter-hero:is(:not([data-cms-layout]),[data-cms-layout="default"]) > .hero-copy {
+    padding-block: calc(clamp(19px,2.45vw,40px) * var(--cms-spacing,1));
+  }
+  .home-counter-page .counter-hero .hero-copy > .guest-kicker { margin-bottom: 10px; }
+  .home-counter-page .counter-hero .hero-deck { margin-top: 12px; }
+  .home-counter-page .counter-hero .guest-actions { margin-top: 15px; gap: 3px 17px; }
+  .home-counter-page .counter-hero-tools { padding-block: 7px; }
+  .home-counter-page main > .guest-section { padding-block: clamp(17px,2.65vw,42px); }
+  .expansion-page .expansion-hero { row-gap: 12px; }
+}
+@media screen and (max-width: 680px) {
+  .home-counter-page .counter-hero:is(:not([data-cms-layout]),[data-cms-layout="default"]) > .hero-copy {
+    padding-block: 15px 12px;
+  }
+  .home-counter-page .counter-hero .hero-copy h1 { line-height: 1.01; }
+  .home-counter-page .counter-hero .hero-deck { margin-top: 7px; line-height: 1.48; }
+  .home-counter-page .counter-hero .guest-actions { margin-top: 11px; }
+  .home-counter-page .counter-hero-tools { padding-block: 6px 0; }
+  .home-counter-page .counter-hero.guest-hero .hero-sandwich > a { aspect-ratio: auto; }
+  .home-counter-page .counter-hero.guest-hero .hero-sandwich img {
+    position: static;
+    width: 100%;
+    height: clamp(154px,44vw,265px);
+  }
 }
