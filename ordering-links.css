@@ -1,0 +1,60 @@
+/* Merchant order destinations, separate from the local menu and checkout state. */
+@media screen {
+  .deli-order-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .55rem 1.1rem;
+    margin: 0 0 .9rem;
+    padding: .65rem .8rem;
+    border: 1px solid var(--deli-rule, #dfcda9);
+    border-radius: 8px;
+    background: var(--deli-paper, #fff9eb);
+    scroll-margin-block-start: 7rem;
+  }
+  .deli-order-options h2 {
+    font-size: 1.1rem;
+    margin: 0;
+  }
+  .deli-order-options p {
+    font-size: .85rem;
+    line-height: 1.35;
+    margin: .28rem 0 0;
+  }
+  .deli-order-options ul {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .deli-order-options a, .deli-home-order-link a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--red, #67162a);
+    font-size: .875rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: .18em;
+  }
+  .deli-order-options a { padding-inline: .42rem; }
+  .deli-order-options li:first-child a {
+    border-radius: 6px;
+    background: var(--red, #67162a);
+    color: var(--cms-on-accent, #fffaf3);
+    padding-inline: .7rem;
+    text-decoration: none;
+  }
+  .deli-order-options a:hover, .deli-home-order-link a:hover { text-decoration: underline; }
+  .deli-home-order-link {
+    margin: 0;
+    padding-inline: var(--home-rail, 4%);
+    background: var(--deli-paper, #fff9eb);
+    border-block-end: 1px solid var(--deli-rule, #dfcda9);
+  }
+  .deli-home-order-link a { gap: .5rem; }
+}
