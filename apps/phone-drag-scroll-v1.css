@@ -1,0 +1,16 @@
+/* A desktop visitor can drag the depicted phone screen as naturally as a phone.
+   Touch, wheel, keyboard and ordinary short clicks keep their native behavior. */
+html.is-mouse-drag-scrolling,
+html.is-mouse-drag-scrolling *,
+body.ordering-app.is-mouse-drag-scrolling,
+body.ordering-app.is-mouse-drag-scrolling * {
+  cursor: grabbing !important;
+  scroll-behavior: auto !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+
+body.ordering-app main img,
+body.ordering-app dialog img {
+  -webkit-user-drag: none;
+}

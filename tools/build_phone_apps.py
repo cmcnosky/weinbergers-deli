@@ -32,6 +32,7 @@ for slug, (platform, card) in PLATFORMS.items():
     html = html.replace('aria-label="Mobile navigation"', 'aria-label="App navigation"')
     html = re.sub(r'<button data-action="compare"><span aria-hidden="true">⇄</span>Compare .*?</button>', '', html)
     html = html.replace('APP_LOGO_SRCSET', ', '.join(f'assets/apps-logo-official-{w}.png {w}w' for w in (256,512,1024)))
+    html = html.replace('</head>', '<link rel="stylesheet" href="apps/phone-drag-scroll-v1.css"/><script defer src="apps/phone-drag-scroll-v1.js"></script></head>')
     if slug == "iphone":
         html = html.replace("apps/route-v3.js", "apps/route-v4.js")
     (ROOT / 'apps' / slug / filename).write_text(html)
