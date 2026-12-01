@@ -201,3 +201,16 @@
     :is(.menu-page,.embedded) .menu-tools .quick-ingredients > button { border: 1px solid var(--deli-rule); border-radius: 6px; }
   }
 }
+
+/* The two app guides and the embedded menu have their own older typography. */
+@media screen {
+  body[data-cms-page].phone-page main .phone-editorial :is(h1,h2),
+  body[data-cms-page].embedded main .menu-cover :is(h1,h2) {
+    font-family: var(--deli-heading);
+    font-weight: 800;
+    line-height: 1.04;
+  }
+}
+@media screen and (max-width: 780px) {
+  :is(.menu-page,.embedded) .menu-tools .quick-ingredients { flex-wrap: wrap; overflow: visible; }
+}
