@@ -2,6 +2,8 @@
    the entire page into a yellow sign or putting a red box around each control. */
 @media screen {
   body[data-cms-page] {
+    --deli-banner: #ffdb60;
+    --deli-banner-rule: #c3a040;
     --deli-cream: #fff0c9;
     --deli-paper: #fff9eb;
     --deli-soft: #f6e8ca;
@@ -29,15 +31,16 @@
   }
 
   .guest-page .guest-utility {
-    background: var(--red);
-    color: #fffaf3;
+    background: var(--deli-banner);
+    color: var(--red);
+    border-bottom: 1px solid var(--deli-banner-rule);
     font: 550 .875rem/1.35 var(--sans);
   }
   .guest-page .guest-utility a { min-height: 30px; }
 
-  body[data-cms-page] :is(.guest-header,.expansion-header,.header,.site-header) {
-    background: var(--deli-paper);
-    border-bottom: 1px solid var(--deli-rule);
+  body[data-cms-page] :is(.guest-header,.expansion-header,.header,.site-header,.phone-masthead) {
+    background: var(--deli-banner);
+    border-bottom: 1px solid var(--deli-banner-rule);
     box-shadow: 0 2px 8px rgba(56, 26, 16, .055);
   }
 
