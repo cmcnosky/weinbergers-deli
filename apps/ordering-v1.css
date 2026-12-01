@@ -1,0 +1,50 @@
+/* The phone entries share the ordering engine and use one scrolling surface. */
+body.ordering-app {padding:0 0 calc(76px + env(safe-area-inset-bottom));background:var(--paper)}
+body.ordering-app .header {
+  position:relative;inset:auto;display:flex;align-items:center;justify-content:flex-start;
+  width:100%;min-height:86px;gap:10px;margin:0;
+  padding:6px max(16px,calc((100% - 900px)/2));background:var(--yellow);
+  border:0;border-bottom:3px solid var(--red);box-shadow:none;
+}
+body.ordering-app .header .brand {width:auto;flex:0 1 auto;min-width:0;margin:0 auto 0 0;padding:0;border:0}
+body.ordering-app .header .brand img {display:block;width:156px;max-width:100%;height:auto;max-height:none;margin:0;object-fit:contain;filter:none}
+.ordering-app .header .brand span,.ordering-app .desktop-nav,.ordering-app .embedded-featured,
+.ordering-app .order-strip,.ordering-app .guest-footer[data-deli-footer],.ordering-app #mobile-bag,
+.ordering-app #bag-panel {display:none!important}
+body.ordering-app .header .bag-pill,body.ordering-app .account-menu__toggle {position:static;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;height:auto;margin:0;padding:8px 12px;border:2px solid var(--red);border-radius:4px;font:750 16px/1.2 var(--sans)}
+body.ordering-app .header .bag-pill {background:var(--red);color:var(--paper)}
+body.ordering-app .header .bag-label {display:inline}
+body.ordering-app .header .bag-pill>span:last-child,.ordering-app .account-menu__label {display:none}
+body.ordering-app .header .account-menu {position:relative;inset:auto;margin:0}
+body.ordering-app .account-menu__toggle {width:44px;background:var(--paper);color:var(--red)}
+body.ordering-app main {display:block;width:100%;max-width:940px;margin:0 auto}
+body.ordering-app #menu {margin:0;padding:16px clamp(12px,3vw,20px);border:0;scroll-margin-top:0}
+body.ordering-app .section-heading {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 20px;margin:0;padding:0;border:0}
+body.ordering-app #section-title {margin:0;font:normal clamp(34px,5vw,46px)/1.05 Georgia,serif;letter-spacing:-.035em;color:var(--red)}
+body.ordering-app #catalogue-count {display:none}
+body.ordering-app .section-heading .search {flex:1 1 290px;min-width:0;max-width:100%;height:46px;min-height:46px;margin:0}
+body.ordering-app .section-heading input {min-width:0;font-size:16px}
+body.ordering-app .app-builder,body.ordering-app .menu-tools-summary {display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;font:750 16px/1.2 var(--sans);color:var(--red);cursor:pointer}
+body.ordering-app .app-builder {width:100%;padding:8px 12px;margin:10px 0 0;background:var(--yellow);border:2px solid var(--red);border-radius:4px;text-align:start}
+body.ordering-app .menu-tools {margin:8px 0;border:1px solid var(--red);border-radius:4px}
+body.ordering-app .menu-tools-summary {padding:7px 12px}
+body.ordering-app .menu-tools-summary>span {font:inherit}
+body.ordering-app .menu-tools-summary>small {display:none}
+body.ordering-app .shop-layout {display:block}
+body.ordering-app .menu-directory {position:static;display:block;width:100%;margin:0;padding:0;border:0;background:transparent}
+body.ordering-app .menu-directory>:not(.category-picker) {display:none!important}
+body.ordering-app .category-picker {display:flex;width:100%;min-height:44px;justify-content:space-between;border:0;border-bottom:1px solid var(--red)}
+body.ordering-app .results-line {margin:0;padding:8px 0}
+body.ordering-app .bottom-nav {display:grid;position:fixed;inset:auto 0 0;z-index:12;grid-template-columns:repeat(4,1fr);margin:0;padding:0 max(4px,calc((100% - 900px)/2)) env(safe-area-inset-bottom);border:0;border-top:2px solid var(--red);background:var(--paper)}
+body.ordering-app .bottom-nav button {display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;min-height:56px;margin:0;padding:5px;border:0;border-radius:0;background:transparent;color:var(--red);font:700 14px/1.15 var(--sans)}
+body.ordering-app .bottom-nav button.selected {box-shadow:inset 0 3px var(--red);background:var(--yellow)}
+body.ordering-app .bottom-nav button>span {font:600 21px/1 system-ui}
+body.ordering-app .compare-tray {bottom:calc(61px + env(safe-area-inset-bottom))}
+body.ordering-app .skip:focus {z-index:30}
+@media(max-width:540px){body.ordering-app .section-heading {display:block}body.ordering-app .section-heading .search {width:100%;margin-top:10px}}
+@media(max-width:360px){body.ordering-app .header .brand img{width:138px}body.ordering-app .header{gap:7px;padding-inline:12px}}
+body.ordering-app .header a.brand {flex:0 0 auto;max-width:none;margin-inline-end:auto!important}
+body.ordering-app .header a.brand img {width:156px!important}
+body.ordering-app .header .account-menu button.account-menu__toggle {width:44px;min-width:44px;padding:0;background:var(--paper);border:2px solid var(--red)}
+body.ordering-app .header button#bag-button {font:750 16px/1.2 var(--sans)}
+@media(max-width:360px){body.ordering-app .header a.brand img{width:138px!important}}
