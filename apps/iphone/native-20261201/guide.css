@@ -1,3 +1,4 @@
 .phone-editorial .native-web-menu{display:inline-flex;align-items:center;min-height:44px;margin-inline:12px;font-weight:700;color:var(--red);text-underline-offset:.2em}
 .phone-display.native-guide .phone-cover-photo{display:none}
-.phone-display.native-guide video{display:block;width:auto;height:auto;max-width:100%;max-height:clamp(365px,70svh,665px);margin:auto;aspect-ratio:750 / 1334;border:3px solid var(--red);border-radius:8px;background:#261d18}
+.phone-display.native-guide .interactive-ordering{display:block;width:min(100%,410px);height:clamp(395px,72svh,730px);margin:0 auto;border:3px solid var(--red);border-radius:5px;background:var(--paper)}
+.phone-display.native-guide .interactive-caption{font:700 1rem/1.35 var(--sans);text-align:center;margin:.4rem auto .5rem;color:var(--red)}

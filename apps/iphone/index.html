@@ -20,23 +20,33 @@
   <meta name="twitter:image" content="https://cmcnosky.github.io/weinbergers-deli/apps/iphone/native-20261201/iphone-share.jpg">
   <link rel="icon" href="../../assets/apps-logo-official-256.png">
   <link rel="stylesheet" href="../../fonts.css">
-  <link rel="stylesheet" href="native-20261201/viewer.css">
-  <script defer src="native-20261201/viewer.js"></script>
+  <link rel="stylesheet" href="native-20261201/viewer-v2.css">
+  <script defer src="native-20261201/viewer-v2.js"></script>
 </head>
 <body>
   <main class="showing">
     <header class="intro">
       <a class="wordmark" href="../../" aria-label="Weinberger’s Deli home"><img src="../../assets/apps-logo-official-256.png" srcset="../../assets/apps-logo-official-256.png 1x, ../../assets/apps-logo-official-512.png 2x" width="156" height="86" alt="Weinberger’s Deli"></a>
       <h1>The iPhone app</h1>
-      <p>Watch an Italian Beef go from the menu to the bag in Weinberger’s native iPhone app.</p>
-      <button class="play" type="button" hidden><span aria-hidden="true">▶</span><span class="play-label">Play walkthrough</span></button>
+      <p>Search for an Italian Beef, choose how it’s dipped and add it to the bag.</p>
+      <div class="use-options">
+        <a class="native-mac" href="../open/">Open the native app on Mac</a>
+        <a href="menu.html">Open browser preview full screen</a>
+      </div>
+      <button class="play" type="button" hidden><span aria-hidden="true">▶</span><span class="play-label">Play recording</span></button>
     </header>
-    <figure class="recording">
-      <video id="walkthrough" aria-label="Weinberger’s Deli iPhone app walkthrough" aria-describedby="recording-caption" controls playsinline preload="metadata" poster="native-20261201/menu-poster.png" width="750" height="1334">
+    <figure class="recording" id="phone-panel">
+      <div id="interactive-panel">
+        <h2 class="panel-title">Interactive browser preview</h2>
+        <iframe class="phone-viewport" title="Interactive iPhone ordering controls in the browser" src="menu.html"></iframe>
+      </div>
+      <div id="recorded-panel" hidden>
+      <h2 class="panel-title">Native iPhone recording</h2>
+      <video id="walkthrough" aria-label="Weinberger’s Deli iPhone app walkthrough" aria-describedby="recording-caption" controls playsinline preload="none" poster="native-20261201/menu-poster.png" width="750" height="1334">
         <source src="native-20261201/iphone-walkthrough.mp4" type="video/mp4">
         <a href="native-20261201/iphone-walkthrough.mp4">Open the iPhone recording</a>
       </video>
-      <figcaption id="recording-caption">Recorded in Apple’s iPhone Simulator. <a href="native-20261201/iphone-walkthrough.mp4">Open video</a></figcaption>
+      <p class="media-caption" id="recording-caption">Recorded in Apple’s iPhone Simulator. <a href="native-20261201/iphone-walkthrough.mp4">Open video</a></p>
       <nav class="screens" aria-label="Full-size iPhone screenshots">
         <strong>View a screen</strong>
         <a href="native-20261201/customize.png">Customize</a>
@@ -44,7 +54,10 @@
         <a href="native-20261201/orders.png">Orders</a>
         <a href="native-20261201/visit.png">Visit</a>
       </nav>
+      <button type="button" class="return-browser">Return to interactive preview</button>
+      </div>
     </figure>
+    <noscript><a href="native-20261201/iphone-walkthrough.mp4">Watch the native iPhone recording</a></noscript>
     <section class="install" aria-labelledby="install-title">
       <h2 id="install-title">Try it yourself on a Mac</h2>
       <p>Download and unzip the app. Drag <strong>WeinbergersApp.app</strong> onto a running iPhone simulator, then tap the deli icon.</p>
