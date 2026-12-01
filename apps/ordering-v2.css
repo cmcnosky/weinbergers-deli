@@ -48,3 +48,5 @@ body.ordering-app .header a.brand img {width:156px!important}
 body.ordering-app .header .account-menu button.account-menu__toggle {width:44px;min-width:44px;padding:0;background:var(--paper);border:2px solid var(--red)}
 body.ordering-app .header button#bag-button {font:750 16px/1.2 var(--sans)}
 @media(max-width:360px){body.ordering-app .header a.brand img{width:138px!important}}
+body.ordering-app .header {padding-inline:max(16px,calc((100% - 900px)/2))!important}
+@media(max-width:360px){body.ordering-app .header {padding-inline:12px!important}}
