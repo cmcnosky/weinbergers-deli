@@ -3,7 +3,72 @@
 <link rel="stylesheet" href="counter-layout.css?v=20261120-47"/>
 <link href="navigation.css?v=20261122-61" rel="stylesheet"/>
 <link href="sandwich-finder.css?v=20261120-52" rel="stylesheet"/>
-<link href="home-hero.css?v=20261121-57" rel="stylesheet"/><link rel="stylesheet" href="deli-finish.css?v=20261201-6"/><link rel="stylesheet" href="ordering-links.css?v=20261201-1"/><link rel="stylesheet" href="holiday-parking.css?v=20261201-2"/><script defer src="holiday-parking.js?v=20261209-1"></script><link rel="stylesheet" href="guest-journey.css?v=20261201-1"/><link rel="stylesheet" href="deli-bottom.css?v=20261201-1"/></head><body class="guest-page home-counter-page" data-cms-page="home"><a class="skip" href="#main">Skip to content</a>
+<link href="home-hero.css?v=20261121-57" rel="stylesheet"/><link rel="stylesheet" href="deli-finish.css?v=20261201-6"/><link rel="stylesheet" href="ordering-links.css?v=20261201-1"/><link rel="stylesheet" href="holiday-parking.css?v=20261201-2"/><script defer src="holiday-parking.js?v=20261209-1"></script><link rel="stylesheet" href="guest-journey.css?v=20261201-1"/><link rel="stylesheet" href="deli-bottom.css?v=20261201-1"/>
+<style>
+  /* Homepage notes: visible after the hero, before the sandwich board. */
+  .deli-counter-notes {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .75rem;
+    width: min(calc(100% - 2rem), 82rem);
+    margin: clamp(.85rem, 2vw, 1.65rem) auto clamp(1.25rem, 2.6vw, 2rem);
+  }
+  .deli-counter-notes > section {
+    min-width: 0;
+    display: grid;
+    align-content: start;
+    gap: .35rem;
+    padding: clamp(.85rem, 2vw, 1.35rem);
+    border: 1px solid #d8bd8d;
+    border-radius: .5rem;
+    background: #fff9eb;
+    color: #32231e;
+  }
+  .deli-counter-notes > .counter-note { border-left: .3rem solid #631723; }
+  .deli-counter-notes > .rewards-note {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 1rem;
+    background: #fff0c9;
+  }
+  body.home-counter-page .deli-counter-notes h2 {
+    margin: 0;
+    color: #631723;
+    font-size: clamp(1.12rem, 2vw, 1.45rem);
+    line-height: 1.16;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  .deli-counter-notes p { margin: .35rem 0 0; font-size: .98rem; line-height: 1.5; }
+  .deli-counter-notes .rewards-join {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: .58rem .85rem;
+    border: 1px solid #631723;
+    border-radius: .35rem;
+    background: #631723;
+    color: #fff9eb;
+    font-size: .9rem;
+    font-weight: 700;
+    line-height: 1.15;
+    text-align: center;
+    text-decoration: none;
+  }
+  .deli-counter-notes .rewards-join:hover { background: #461019; }
+  .deli-counter-notes .rewards-join:focus-visible { outline: 2px solid #631723; outline-offset: 3px; }
+  @media (max-width: 820px) {
+    .deli-counter-notes { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 440px) {
+    .deli-counter-notes > .rewards-note { grid-template-columns: 1fr; row-gap: .6rem; }
+    .deli-counter-notes .rewards-join { justify-self: start; }
+  }
+</style>
+</head><body class="guest-page home-counter-page" data-cms-page="home"><a class="skip" href="#main">Skip to content</a>
 <div class="guest-utility" data-cms-section="guest-utility"><a data-cms-field="home-guest-utility-2" data-cms-link="home-guest-utility-1" href="https://www.google.com/maps/search/?api=1&amp;query=Weinbergers+Deli+601+S+Main+St+Grapevine+TX" rel="noopener" target="_blank">601 S Main St. · Grapevine, Texas →</a><a data-cms-site="phone" href="tel:+18176705729">(817) 670-5729</a></div>
 <header class="guest-header" data-cms-section="guest-header"><a aria-current="page" aria-label="Weinberger’s Deli home" class="guest-brand" data-cms-link="home-guest-header-1" href="index.html"><img alt="Weinberger’s Deli" data-cms-site="logo" height="1127" src="assets/weinbergers-logo-smooth.svg" width="2048"/></a><nav aria-label="Main"><a data-cms-nav="menu" href="menu.html">Menu &amp; order</a><a data-cms-nav="group" href="group.html">Group lunch</a><a data-cms-nav="catering" href="catering.html">Catering</a><a data-cms-nav="visit" href="visit.html">Visit &amp; hours</a><a data-cms-nav="story" href="story.html">Our story</a><a class="guest-order" data-cms-link="home-guest-header-9" data-cms-text-nodes='[[0,"home-guest-header-10"]]' href="menu.html?saved=1">My usuals <span aria-hidden="true">→</span></a></nav></header><main data-cms-container="true" id="main">
 <aside id="holiday-parking" class="holiday-parking" aria-labelledby="holiday-parking-title" data-holiday-parking-notice hidden>
@@ -46,6 +111,20 @@
     <a class="guest-film-link" data-cms-link="home-guest-hero-9" data-cms-text-nodes='[[1,"home-guest-hero-10"]]' href="#film"><span aria-hidden="true">▶</span> Watch the deli film</a>
   </div>
 </section>
+
+<div class="deli-counter-notes">
+  <section class="counter-note" aria-labelledby="counter-note-title">
+    <h2 id="counter-note-title">A friendly warning from the counter</h2>
+    <p>The line moves fast and the sandwich makers throw in a little sass. Know what you want if you can. If you need a hand choosing, just ask. You’ve been warned. (We’re kidding.)</p>
+  </section>
+  <section class="rewards-note" aria-labelledby="deli-rewards-title">
+    <div>
+      <h2 id="deli-rewards-title">Weinberger’s Deli Rewards</h2>
+      <p>Order directly from the deli to earn points you can redeem for free food.</p>
+    </div>
+    <a class="rewards-join" href="https://weinbergersdeli.com/login">Join rewards <span aria-hidden="true">&nbsp;→</span></a>
+  </section>
+</div>
 <section aria-labelledby="counter-title" class="guest-section" data-cms-section="guest-section"><div class="guest-section-head"><div><h2 data-cms-field="home-guest-section-2" id="counter-title">House sandwiches</h2></div><a class="guest-text-link" data-cms-field="home-guest-section-4" data-cms-link="home-guest-section-3" href="menu.html">All sandwiches →</a></div><div class="counter-board"><div class="signature-grid">
 <article><a class="counter-food-photo" data-cms-link="home-guest-section-5" href="menu.html?item=italian-beef-a3od"><img alt="Italian beef with giardiniera on an Italian roll" data-cms-image="home-guest-section-6" decoding="async" loading="lazy" width="640" height="480" src="assets/counter-edition/italian-beef-640.webp" srcset="assets/counter-edition/italian-beef-320.webp 320w, assets/counter-edition/italian-beef-640.webp 640w, assets/counter-edition/italian-beef-1080.webp 1080w" sizes="(max-width: 680px) 112px, (min-width: 1500px) 435px, 30vw"/></a><div class="counter-item"><span class="guest-kicker" data-cms-field="home-guest-section-7">Beef &amp; peppers</span><h3><a data-cms-link="home-guest-section-5" href="menu.html?item=italian-beef-a3od" data-cms-field="home-guest-section-8">Italian Beef</a></h3><p data-cms-field="home-guest-section-9">The family’s 1928 recipe. Wet or dry, with sweet, hot or mild peppers.</p><a class="guest-text-link" data-cms-field="home-guest-section-11" data-cms-link="home-guest-section-10" href="menu.html?item=italian-beef-a3od">Choose your beef →</a></div></article>
 <article><a class="counter-food-photo" data-cms-link="home-guest-section-12" href="menu.html?item=joe-king-UpbB"><img alt="The Joe King, hot pastrami and Swiss on grilled marble rye" data-cms-image="home-guest-section-13" decoding="async" loading="lazy" width="640" height="853" src="assets/counter-edition/joe-king-640.webp" srcset="assets/counter-edition/joe-king-320.webp 320w, assets/counter-edition/joe-king-640.webp 640w, assets/counter-edition/joe-king-1080.webp 1080w" sizes="(max-width: 680px) 112px, (min-width: 1500px) 435px, 30vw"/></a><div class="counter-item"><span class="guest-kicker" data-cms-field="home-guest-section-14">Hot pastrami</span><h3><a data-cms-link="home-guest-section-12" href="menu.html?item=joe-king-UpbB" data-cms-field="home-guest-section-15">Joe King</a></h3><p data-cms-field="home-guest-section-16">Pastrami, Swiss, creamy slaw, red onion and Russian dressing on grilled marble rye.</p><a class="guest-text-link" data-cms-field="home-guest-section-18" data-cms-link="home-guest-section-17" href="menu.html?item=joe-king-UpbB">Order the Joe King →</a></div></article>
