@@ -95,6 +95,7 @@ function leaveProductURL(){
 function open(html,view){viewRequestGeneration++;if(view!=='product'&&urlItem)leaveProductURL();if(view!=='status'&&trackedOrder){statusRequestGeneration++;trackedOrder=null;trackedOrderSignature=''}const wasOpen=dialog.open;if(!wasOpen){lastFocus=Date.now()-interactionAt<1500&&interactionOpener?.isConnected?interactionOpener:document.activeElement;interactionOpener=null}replaceDialog(html);dialog.dataset.view=view;if(!wasOpen){dialog.showModal();dialog.querySelector('button,input')?.focus({preventScroll:true})}if(removedLine)removalToast(removedLine.name)}function close(fromHistory=false){const wasOpen=dialog.open,returnFocus=wasOpen?lastFocus:null,closesSharedItem=dialog.dataset?.view==='product'&&urlItem,rehomeUndo=removedLine;viewRequestGeneration++;statusRequestGeneration++;if(wasOpen)dialog.close();trackedOrder=null;trackedOrderSignature='';if(closesSharedItem&&!fromHistory)leaveProductURL();if(rehomeUndo)removalToast(rehomeUndo.name);selectBottomNav();restoreDialogFocus(returnFocus)}
 function cancelDialog(event){event.preventDefault();close()}
 dialog.addEventListener('cancel',cancelDialog);
+dialog.addEventListener('change',e=>{if(e.target.id==='help-choice')syncHelpItem();if(e.target.id==='accept-recipe-change')updateProductPrice()});
 const head=title=>`<div class="modal-head"><h2 id="dialog-title">${title}</h2><button class="close" data-action="close" aria-label="Close dialog">×</button></div>`;
 function goMenu(){close();$('#menu').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
 function lineState(line){const p=item(line.menu_item_id);return p?Deli.selectionState(p,line.option_ids||[]):{pendingPrice:true,pendingAvailability:true,requiresConfirmation:true,unitCents:null,selected:[]}}
@@ -169,6 +170,7 @@ function renderMenu(historyMode='replace'){
  const moreMarkup=menuPage.remaining?`<div class="menu-more"><p>Showing ${menuPage.shown} of ${visible.length} items</p><button class="primary" data-action="show-more">Show ${Math.min(menuPageSize,menuPage.remaining)} more</button></div>`:'';
  $('#products').innerHTML=(savedOnly?usualsMarkup():'')+productsMarkup+moreMarkup;
  $('#products').setAttribute('aria-busy','false');
+ renderLunchShortcut();
  renderComparisonTray();
  syncDiscoveryURL(historyMode);
  restoreMenuFocus(focusState);
@@ -182,8 +184,61 @@ function optionNames(line){
 
 function lineNeedsReview(line){const p=item(line.menu_item_id);if(!p||p.sold_out)return true;try{Deli.validateOptions(p,line.option_ids||[]);return false}catch{return true}}
 function usualStatus(entry){return window.DeliUsuals?.revalidate?.(entry,items,Deli.validateOptions)||{ok:false,reason:'Saved sandwiches are unavailable.'}}
+// The last saved, edited, or added recipe stays within reach on the unfiltered menu.
+// Revalidate against the current menu before showing a price and again on add.
+function renderLunchShortcut(){
+ const heading=$('#search')?.closest('.section-heading');
+ if(!heading)return;
+ let row=$('#lunch-shortcut');
+ if(!usuals.length||savedOnly||query||category!=='All'||Object.values(discoveryFilters).some(Boolean)||groupContext?.group_id||pending?.id||checkoutAttempt?.body){
+  row?.remove();return;
+ }
+ const entry=usuals[0],line=entry.line,status=usualStatus(entry),product=status.product||item(line.menu_item_id);
+ const inBag=status.ok&&cart.some(other=>other&&cartFingerprint([other])===cartFingerprint([line]));
+ const recipe=[product?.name===entry.name?'':product?.name,optionNames(line),line.note].filter(Boolean).join(' · ');
+ const price=status.ok?(confirmationReason(lineState(line))||lineTotalLabel(line)):'';
+ const action=inBag?'data-action="bag"':status.ok?`data-usual-add="${esc(entry.id)}"`:'data-view="saved"';
+ const label=inBag?'View bag':status.ok?'Add to bag':'Review';
+ const html=`<div class="lunch-recipe">
+  <div class="lunch-kicker"><span>My usual</span><button data-view="saved">My saved items</button></div>
+  <strong>${line.quantity>1?line.quantity+' × ':''}${esc(entry.name)}</strong>
+  ${status.ok?(recipe?`<span class="lunch-description">${esc(recipe)}</span>`:''):`<span class="lunch-problem">${esc(status.reason)}</span>`}
+ </div>
+ <button class="lunch-add" ${action}><span>${label}</span>${price&&!inBag?`<span>${esc(price)}</span>`:''}</button>`;
+ if(!row){
+  row=document.createElement('section');row.id='lunch-shortcut';row.setAttribute('aria-label','Your usual');
+  heading.after(row);
+ }
+ if(row._lunchHTML===html)return;
+ const focused=row.contains(document.activeElement)?document.activeElement:null;
+ row.innerHTML=html;row._lunchHTML=html;
+ if(focused)row.querySelector(focused.classList.contains('lunch-add')?'.lunch-add':'[data-view]')?.focus({preventScroll:true});
+}
+function saveRecipeMarkup(p){
+ if(!window.DeliUsuals||p.sold_out)return '';
+ return `<details class="keep-recipe"><summary>Save as my usual</summary>
+ <label for="recipe-name">Name this sandwich</label>
+ <input id="recipe-name" autocomplete="off" maxlength="50" value="${esc(p.name.slice(0,50))}">
+ <p>Keep these choices, quantity, and instructions on this device. Your bag stays the same.</p>
+ <p id="recipe-incomplete" hidden>Finish the required choices above to save this sandwich.</p>
+ <button class="secondary full" data-action="save-recipe">Save to My Usuals</button>
+ <span id="recipe-error" role="alert"></span></details>`;
+}
+function saveRecipe(line){
+ const error=$('#recipe-error'),name=$('#recipe-name');
+ if(!name||!error)return;
+ try{
+  if(usuals.length>=window.DeliUsuals.maximum)throw new Error('My Usuals is full. Delete one before saving another.');
+  const entry=window.DeliUsuals.create({name:name.value,line});
+  const existing=usuals.find(u=>u.name===entry.name&&cartFingerprint([u.line])===cartFingerprint([entry.line]));
+  if(existing)entry.id=existing.id;
+  if(!persistUsuals(window.DeliUsuals.upsert(usuals,entry)))throw new Error('Allow site storage to save sandwiches on this device.');
+  close();toast('Saved to My Usuals. Your bag is unchanged.');
+ }catch(e){error.textContent=e.message;name.focus()}
+}
+
 function usualsMarkup(){
- if(!usuals.length)return`<section class="usuals-panel"><div class="usuals-heading"><div><p class="eyebrow">EXACTLY HOW YOU ORDER IT</p><h3>MY USUALS</h3></div></div><p class="fine">Customize a sandwich, add it to your bag, then choose “Save as usual.” Its bread, toasting, additions, removals, note, and quantity stay together.</p></section>`;
+ if(!usuals.length)return`<section class="usuals-panel"><div class="usuals-heading"><div><p class="eyebrow">EXACTLY HOW YOU ORDER IT</p><h3>MY USUALS</h3></div></div><p class="fine">Customize a sandwich and choose “Save as my usual” below your choices. The recipe, requests, and quantity stay together on this device.</p></section>`;
  return`<section class="usuals-panel"><div class="usuals-heading"><div><p class="eyebrow">EXACTLY HOW YOU ORDER IT</p><h3>MY USUALS</h3></div><span>${usuals.length}/${window.DeliUsuals.maximum}</span></div><div class="usuals-list">${usuals.map(entry=>{const status=usualStatus(entry),product=status.product||item(entry.line.menu_item_id),options=optionNames(entry.line);return`<article class="usual-card"><div><p class="eyebrow">${esc(product?.name||'Menu item')}</p><h4>${esc(entry.name)}</h4><p>${esc(options||'As listed')}${entry.line.note?` · ${esc(entry.line.note)}`:''}</p><small>${status.ok?'Connected checkout confirms current price and availability before payment.':esc(status.reason)}</small></div><div class="usual-actions"><button class="secondary" data-usual-add="${esc(entry.id)}" ${status.ok?'':'disabled'}>Add to order</button><button class="text-link" data-usual-edit="${esc(entry.id)}" ${product?'':'disabled'}>Edit sandwich</button><button class="text-link" data-usual-rename="${esc(entry.id)}">Rename</button><button class="text-link" data-usual-delete="${esc(entry.id)}">Delete</button></div></article>`}).join('')}</div></section>`;
 }
 function bagHTML(showHeading=true){
@@ -194,7 +249,7 @@ function bagHTML(showHeading=true){
  const recoveryButton=hasPending?'<button class="primary full" data-action="pending-order">Check pending order ↗</button>':hasAttempt?'<button class="primary full" data-action="checkout">Continue secure checkout ↗</button>':'';
  return `<div class="bag-top">${showHeading?'<h2>Your order</h2>':''}<span>${n} ${n===1?'item':'items'}</span></div>${!n?`<div class="empty-bag"><span class="bag-art" aria-hidden="true">—</span><strong>${hasPending?'Order status pending':hasAttempt?'Checkout saved':'Your order is empty'}</strong><p>${hasPending?'Check payment and kitchen status before starting another order.':hasAttempt?'Continue the saved secure checkout request, or choose more items from the menu.':'Choose an item from the menu to get started.'}</p>${recoveryButton}</div>`:cart.map((l,i)=>{const state=lineState(l),reason=confirmationReason(state);return`<div class="cart-row"><div class="row-title"><span>${esc(item(l.menu_item_id)?.name||'Unavailable item')}${lineNeedsReview(l)?'<small> · Review choices</small>':reason?`<small class="confirmation-needed"> · ${esc(reason)}</small>`:''}</span><span>${lineTotalLabel(l)}</span></div>${optionNames(l)?`<p>${esc(optionNames(l))}</p>`:''}${l.note?`<p>${esc(l.note)}</p>`:''}<div class="cart-tools"><div class="quantity"><button data-qty="${i}" data-delta="-1" aria-label="Decrease ${esc(item(l.menu_item_id)?.name)} quantity">−</button><span>${l.quantity}</span><button data-qty="${i}" data-delta="1" ${l.quantity>=20?'disabled':''} aria-label="Increase ${esc(item(l.menu_item_id)?.name)} quantity">+</button></div><div class="cart-edit-actions">${item(l.menu_item_id)?`<button data-edit="${i}">Edit</button><button data-usual-save="${i}">Save as usual</button>`:''}<button data-remove="${i}">Remove</button></div></div></div>`}).join('')+`<div class="money-row"><span>${pricePending?'Order total':'Menu subtotal'}</span><strong>${pricePending?'Price to confirm':money(subtotal)}</strong></div>${externalCheckout?`<p class="fine">Your bag is saved on this device. To buy, enter these items on the deli’s ordering site.</p><a class="primary full" href="${officialOrderURL}" target="_blank" rel="noopener">Open the deli’s ordering site ↗</a>`:`<p class="fine">${hasPending?'Check the pending order before starting another checkout.':hasAttempt?'The saved secure checkout uses the total already shown.':unavailable?'An item or choice changed. Edit or remove the affected items before continuing.':confirmationNeeded?'Your custom choices are saved. The deli must confirm availability and price before this order can be charged.':canCheckout?'Tax and the final total are confirmed by the order service.':'Your bag is saved here. Final availability and pricing are confirmed before you place it.'}</p><button class="primary full" data-action="${action}" ${(unavailable||confirmationNeeded||paused)&&!hasAttempt&&!hasPending?'disabled':''}>${label}</button>`}`}<div class="bag-meta">Pickup · 601 S Main Street</div>`;
 }
-function renderBag(){const before=cart.length;cart=cart.filter(l=>l&&typeof l==='object'&&typeof l.menu_item_id==='string'&&Number.isInteger(l.quantity)&&l.quantity>0&&l.quantity<=20&&Array.isArray(l.option_ids||[]));if(cart.length!==before)save('wd-platform-bag',cart);$('#bag-panel').innerHTML=bagHTML();const n=cart.reduce((s,l)=>s+l.quantity,0),pricePending=cart.some(line=>lineState(line).pendingPrice),subtotal=pricePending?null:cart.reduce((s,l)=>s+(unit(l)||0)*l.quantity,0);$('#bag-count').textContent=n;$('#bag-button').setAttribute('aria-label','Open bag, '+n+(n===1?' item':' items'));$('#mobile-bag').hidden=!n;$('#mobile-bag span').textContent=n+(n===1?' item · ':' items · ')+(pricePending?'Price to confirm':money(subtotal));if(dialog.open&&dialog.dataset.view==='bag'){replaceDialog(`<div class="modal-pad">${head('Your order')}${bagHTML(false)}</div>`);if(removedLine)removalToast(removedLine.name)}}
+function renderBag(){renderLunchShortcut();const before=cart.length;cart=cart.filter(l=>l&&typeof l==='object'&&typeof l.menu_item_id==='string'&&Number.isInteger(l.quantity)&&l.quantity>0&&l.quantity<=20&&Array.isArray(l.option_ids||[]));if(cart.length!==before)save('wd-platform-bag',cart);$('#bag-panel').innerHTML=bagHTML();const n=cart.reduce((s,l)=>s+l.quantity,0),pricePending=cart.some(line=>lineState(line).pendingPrice),subtotal=pricePending?null:cart.reduce((s,l)=>s+(unit(l)||0)*l.quantity,0);$('#bag-count').textContent=n;$('#bag-button').setAttribute('aria-label','Open bag, '+n+(n===1?' item':' items'));$('#mobile-bag').hidden=!n;$('#mobile-bag span').textContent=n+(n===1?' item · ':' items · ')+(pricePending?'Price to confirm':money(subtotal));if(dialog.open&&dialog.dataset.view==='bag'){replaceDialog(`<div class="modal-pad">${head('Your order')}${bagHTML(false)}</div>`);if(removedLine)removalToast(removedLine.name)}}
 function openBag(){open(`<div class="modal-pad">${head('Your order')}${bagHTML(false)}</div>`,'bag')}
 
 function requirementLabel(group){
@@ -223,9 +278,12 @@ function openProduct(id,index=null,historyMode='push',usualId=null){
  const p=item(id);if(!p)return;activeProduct=p;editIndex=index;editUsualId=usualId;if(index===null&&!usualId){urlItem=id;if(historyMode!=='none')syncDiscoveryURL(historyMode)}
  const existing=usualId?usuals.find(entry=>entry.id===usualId)?.line:index===null?null:cart[index];activeQuantity=existing?.quantity||1;
  const selected=existing?.option_ids||(p.option_groups||[]).flatMap(group=>group.preselected_option_ids||[]),hasCustomization=(p.option_groups||[]).some(group=>group.customization);
+ const validIDs=new Set((p.option_groups||[]).flatMap(g=>g.options.map(o=>o.id)));
+ const missingChoices=existing&&selected.some(choice=>!validIDs.has(choice));
+ const warning=missingChoices?`<label class="recipe-change"><input id="accept-recipe-change" type="checkbox"> A saved option is no longer on the menu. I’ve reviewed the remaining choices and want to save this version.</label>`:'';
  const groups=(p.option_groups||[]).map((group,groupIndex)=>groupMarkup(group,selected,groupIndex)).join('');
  const controls=hasCustomization?`<section class="customization-control"><div><div><p class="eyebrow">Complete customization</p><h3>Choose your ingredients.</h3></div><button class="text-link" data-action="clear-customization">Reset custom choices</button></div><label for="customization-search">Find an ingredient or instruction<input id="customization-search" type="search" autocomplete="off" placeholder="Bread, turkey, Swiss, peppers…"></label><p id="customization-search-status" class="fine" aria-live="polite">Open a section below or search every available choice.</p></section>`:'';
- open(`${p.image?productDetailMedia(p):''}<div class="modal-pad">${head(esc(p.name))}<div class="detail-meta"><span>${esc(p.category)}</span><strong>${esc(itemPriceLabel(p))}</strong></div><p class="detail-copy">${esc(p.description)}</p>${index===null&&!usualId?`<div class="product-share"><button class="text-link" data-action="share-item">Copy sandwich link ↗</button><div id="item-share" class="comparison-share" hidden><label for="item-url">Link to ${esc(p.name)}</label><input id="item-url" type="url" readonly value="${esc(publicItemURL(p.id))}"><p>Select and copy this link.</p></div></div>`:''}${controls}${groups}<label class="field" for="special-note">Special request <span class="fine">Optional</span></label><textarea id="special-note" maxlength="180" placeholder="For example, sauce on the side">${esc(existing?.note||'')}</textarea><p class="fine allergy-note">Removing an ingredient does not make an item allergen-free. For allergies, speak with the deli before ordering.</p><div class="selection-review"><strong>Your choices</strong><p id="selection-summary"></p><p id="selection-confirmation" class="selection-confirmation" hidden></p></div></div><div class="modal-bottom"><div class="quantity"><button data-action="minus" aria-label="Decrease quantity">−</button><span id="item-quantity">${activeQuantity}</span><button data-action="plus" aria-label="Increase quantity">+</button></div><button class="primary" data-action="add" ${p.sold_out?'disabled':''}><span id="item-submit-label">${p.sold_out?'Sold out':usualId?'Save usual':index===null?'Add to order':'Save changes'}</span> <span id="item-total"></span></button></div>`,'product');updateProductPrice();
+ open(`${p.image?productDetailMedia(p):''}<div class="modal-pad">${head(esc(p.name))}<div class="detail-meta"><span>${esc(p.category)}</span><strong>${esc(itemPriceLabel(p))}</strong></div><p class="detail-copy">${esc(p.description)}</p>${index===null&&!usualId?`<div class="product-share">${window.DeliUsuals&&!p.sold_out?'<button class="text-link" data-action="jump-recipe">Save as my usual</button>':''}<button class="text-link" data-action="share-item">Copy sandwich link ↗</button><div id="item-share" class="comparison-share" hidden><label for="item-url">Link to ${esc(p.name)}</label><input id="item-url" type="url" readonly value="${esc(publicItemURL(p.id))}"><p>Select and copy this link.</p></div></div>`:''}${controls}${groups}<label class="field" for="special-note">Special request <span class="fine">Optional</span></label><textarea id="special-note" maxlength="180" placeholder="For example, sauce on the side">${esc(existing?.note||'')}</textarea><p class="fine allergy-note">Removing an ingredient does not make an item allergen-free. For allergies, speak with the deli before ordering.</p>${warning}<div class="selection-review"><strong>Your choices</strong><p id="selection-summary"></p><p id="selection-confirmation" class="selection-confirmation" hidden></p></div>${index===null&&!usualId?saveRecipeMarkup(p):''}</div><div class="modal-bottom"><div class="quantity"><button data-action="minus" aria-label="Decrease quantity">−</button><span id="item-quantity">${activeQuantity}</span><button data-action="plus" aria-label="Increase quantity">+</button></div><button class="primary" data-action="add" ${p.sold_out?'disabled':''}><span id="item-submit-label">${p.sold_out?'Sold out':usualId?'Save usual':index===null?'Add to order':'Save changes'}</span> <span id="item-total"></span></button></div>`,'product');updateProductPrice();
 }
 
 function updateProductPrice(){
@@ -241,8 +299,11 @@ function updateProductPrice(){
  let validationError='';try{Deli.validateOptions(activeProduct,ids)}catch(error){validationError=error.message}
  if(validationError&&!missing.length){$('#selection-summary').textContent+=(chosen?' ':'')+validationError;}
  const submit=dialog.querySelector('[data-action="add"]');
- submit.disabled=activeProduct.sold_out||missing.length>0||Boolean(validationError);
- $('#item-submit-label').textContent=activeProduct.sold_out?'Sold out':missing.length?(/^choose\b/i.test(missing[0].name)?missing[0].name:'Choose '+missing[0].name):validationError?'Review required choices':editUsualId?'Save usual':editIndex===null?'Add to order':'Save changes';
+ const missingReview=$('#accept-recipe-change')&&!$('#accept-recipe-change').checked;
+ submit.disabled=activeProduct.sold_out||missing.length>0||Boolean(validationError)||Boolean(missingReview);
+ const saveButton=dialog.querySelector('[data-action="save-recipe"]');
+ if(saveButton){saveButton.disabled=submit.disabled;$('#recipe-incomplete').hidden=!submit.disabled}
+ $('#item-submit-label').textContent=activeProduct.sold_out?'Sold out':missingReview?'Review changes':missing.length?(/^choose\b/i.test(missing[0].name)?missing[0].name:'Choose '+missing[0].name):validationError?'Review required choices':editUsualId?'Save usual':editIndex===null?'Add to order':'Save changes';
  for(const g of activeProduct.option_groups||[]){
   const count=ids.filter(id=>g.options.some(o=>o.id===id)).length;
   if(g.selection_max>1)dialog.querySelectorAll(`[data-group="${g.id}"] .option-choice`).forEach(input=>{const option=g.options.find(value=>value.id===input.value);input.disabled=option?.ui_selectable===false||(!input.checked&&count>=g.selection_max)});
@@ -253,7 +314,13 @@ function updateProductPrice(){
  dialog.querySelector('[data-action="plus"]').disabled=activeQuantity===20;
 }
 
-function addProduct(){
+function addProduct(keepOnly=false){
+ if($('#accept-recipe-change')&&!$('#accept-recipe-change').checked)return $('#accept-recipe-change').focus();
+ if(item(activeProduct.id)!==activeProduct){
+  const latest=item(activeProduct.id);
+  if(!latest||latest.sold_out)return toast('This item is no longer available.');
+  if(JSON.stringify(activeProduct)!==JSON.stringify(latest))return toast('This menu item changed. Reopen it to check the latest options and price.');
+ }
  const ids=selectedOptionIDs();
  try{Deli.validateOptions(activeProduct,ids)}catch(error){toast(error.message);return}
  for(const g of activeProduct.option_groups||[]){
@@ -264,6 +331,7 @@ function addProduct(){
   for(const o of g.options){const count=ids.filter(id=>id===o.id).length;if(o.selection_max!=null&&count>o.selection_max){toast('Please review '+o.name.toLowerCase()+' quantity.');return}}
  }
  const line={menu_item_id:activeProduct.id,quantity:activeQuantity,option_ids:ids,note:$('#special-note').value.trim()};
+ if(keepOnly)return saveRecipe(line);
  if(editUsualId){const entry=usuals.find(value=>value.id===editUsualId);if(!entry)return toast('This usual is no longer saved. Close this window and try again.');const next=window.DeliUsuals.upsert(usuals,{...entry,line,updated_at:new Date().toISOString()});if(persistUsuals(next,'Saved sandwich updated. Your current order is unchanged.'))close();return}
  if(editIndex===null)cart.push(line);else cart[editIndex]=line;
  const state=Deli.selectionState(activeProduct,ids);bagSave();close();toast(state.requiresConfirmation?'Saved. Price or availability will be confirmed before checkout.':editIndex===null?'Added to your order.':'Your order is updated.');
@@ -271,7 +339,7 @@ function addProduct(){
 
 function persistUsuals(next,message){
  if(!window.DeliUsuals?.write(next)){toast('This browser could not save My Usuals. Allow site storage and try again.');return false}
- usuals=next;if(savedOnly)renderMenu();if(message)toast(message);return true;
+ usuals=next;if(savedOnly)renderMenu();else renderLunchShortcut();if(message)toast(message);return true;
 }
 function openSaveUsual(index){
  const line=cart[index],product=line&&item(line.menu_item_id);if(!line||!product)return toast('Review this sandwich before saving it.');
@@ -295,7 +363,12 @@ function deleteUsual(id){
 }
 function addUsual(id){
  const entry=usuals.find(value=>value.id===id),status=usualStatus(entry);if(!status.ok)return toast(status.reason);
- cart.push(structuredClone(status.line));bagSave();toast(entry.name+' added. Current price will be confirmed at checkout.');
+ cart.push(structuredClone(status.line));
+ if(usuals[0]?.id!==id){
+  const recent=window.DeliUsuals.upsert(usuals,entry);
+  if(window.DeliUsuals.write(recent))usuals=recent;
+ }
+ bagSave();toast(entry.name+' added. Check your bag before ordering.');
 }
 function groupBagMarkup(){
  if(!groupContext?.group_id||!groupContext?.participant_id||!groupContext?.participant_token||!cart.length)return'';
@@ -329,8 +402,33 @@ function recoveryStorageWarning(){replaceDialog(`<div class="modal-pad">${head('
 const loopbackHosts=['localhost','127.0.0.1','[::1]'];
 function loopbackAPI(){try{return loopbackHosts.includes(new URL(Deli.apiRoot||location.origin,location.href).hostname)}catch{return false}}
 function secureCheckoutURL(value){if(typeof value!=='string'||!value.trim())return'';try{const url=new URL(value,location.href),localCheckout=loopbackHosts.includes(url.hostname),stripeCheckout=url.protocol==='https:'&&url.hostname==='checkout.stripe.com',localTest=loopbackAPI()&&localCheckout&&['http:','https:'].includes(url.protocol);return !url.username&&!url.password&&(stripeCheckout||localTest)?url.href:''}catch{return''}}
-function pickupTimeLabel(value){const date=value?new Date(value):null;return date&&!Number.isNaN(date.valueOf())?date.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):''}
-function quotePickupLabel(currentQuote){const pickup=currentQuote?.pickup,promised=pickupTimeLabel(pickup?.promised_at);return promised?'Pickup promised for '+promised:'About '+Number(currentQuote?.prep_minutes||pickup?.estimate_minutes||settings.prep_minutes||20)+' minutes'}
+function pickupStamp(value){
+ if(!value||!Number.isFinite(Date.parse(value)))return '';
+ return new Date(value).toLocaleString('en-US',{timeZone:'America/Chicago',weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+}
+function orderHelp(order){
+ const digits=String(globalThis.DeliContent?.current?.site?.phone||'').replace(/[^0-9]/g,'');
+ const phone=/^1?[2-9][0-9]{2}[2-9][0-9]{6}$/.test(digits)?digits.slice(-10):'8176705729';
+ const lines=Array.isArray(order.items)?order.items.filter(line=>line?.name):[];
+ const title=(line,i)=>`Item ${i+1} · ${line.recipient_name||line.name}`;
+ return `<details class="order-help" data-order="${esc(order.id)}"><summary>Order details &amp; help</summary>
+ ${lines.length>1?`<label for="help-choice">Which item?</label><select id="help-choice">${lines.map((line,i)=>`<option value="${i}">${esc(title(line,i))}</option>`).join('')}</select>`:''}
+ ${lines.map((line,i)=>{
+  const choices=Array.isArray(line.option_names)?line.option_names:Array.isArray(line.options)?line.options.map(o=>typeof o==='string'?o:o?.name):[];
+  return `<div class="help-item" data-help-item="${i}" ${i?'hidden':''}><strong>${esc(line.quantity||1)} × ${esc(line.name)}${line.recipient_name?' · For '+esc(line.recipient_name):''}</strong>
+   <span>${esc(choices.filter(Boolean).join(', ')||'As listed')}</span>${line.note?`<span>Request · ${esc(line.note)}</span>`:''}</div>`;
+ }).join('')}
+ <p>When you call, mention <b>${esc(order.id)}</b>${order.pickup_name?' for '+esc(order.pickup_name):''}.</p>
+ <a class="secondary full" href="tel:+1${phone}">Call the deli · ${phone.slice(0,3)}-${phone.slice(3,6)}-${phone.slice(6)}</a>
+ </details>`;
+}
+function syncHelpItem(){
+ const choice=$('#help-choice');
+ if(choice)dialog.querySelectorAll('[data-help-item]').forEach(el=>{el.hidden=el.dataset.helpItem!==choice.value});
+}
+
+function pickupTimeLabel(value){const date=value?new Date(value):null;return date&&!Number.isNaN(date.valueOf())?date.toLocaleTimeString('en-US',{timeZone:'America/Chicago',hour:'numeric',minute:'2-digit'}):''}
+function quotePickupLabel(currentQuote){const pickup=currentQuote?.pickup,promised=pickupStamp(pickup?.promised_at);return promised?'Pickup promised for '+promised:'About '+Number(currentQuote?.prep_minutes||pickup?.estimate_minutes||settings.prep_minutes||20)+' minutes'}
 async function choosePickupTime(){
  open(`<div class="modal-pad">${head('Choose a pickup time')}<p>Checking what the kitchen can reasonably promise…</p></div>`,'checkout');
  const requestGeneration=viewRequestGeneration,itemCount=cart.reduce((sum,line)=>sum+line.quantity,0),complexity=Math.min(200,cart.reduce((sum,line)=>sum+line.quantity*(1+Math.min(4,Math.ceil((line.option_ids||[]).length/4))),0));
@@ -338,8 +436,8 @@ async function choosePickupTime(){
   const params=new URLSearchParams({item_count:String(Math.max(1,itemCount)),complexity_units:String(Math.max(1,complexity))}),response=await Deli.request('/pickup/slots?'+params);
   if(requestGeneration!==viewRequestGeneration||!dialog.open||dialog.dataset.view!=='checkout')return;
   const slots=(Array.isArray(response.slots)?response.slots:[]).filter(slot=>slot?.available&&slot.promised_at).slice(0,9),publishedPromise=response.mode==='automatic'?response.recommendation||slots[0]?.promised_at||'':slots[0]?.promised_at||response.recommendation||'',visibility=response.external_workload_visible===false?'<p class="fine">Walk-in or phone demand may not be visible yet. Staff can add a rush delay or pause ordering at any time.</p>':'';
-  const asap=publishedPromise?`<button class="pickup-choice" data-pickup-at="${esc(publishedPromise)}"><strong>ASAP</strong><span>Ready by ${esc(pickupTimeLabel(publishedPromise))}</span></button>`:'',scheduled=slots.filter(slot=>slot.promised_at!==publishedPromise).slice(0,7).map(slot=>{const start=pickupTimeLabel(slot.starts_at),promise=pickupTimeLabel(slot.promised_at),window=start&&promise?start+'–'+promise:promise;return`<button class="pickup-choice" data-pickup-at="${esc(slot.promised_at)}"><strong>${esc(window)}</strong><span>Pickup window · ready by ${esc(promise)}</span></button>`}).join(''),choices=asap+scheduled;
-  replaceDialog(`<div class="modal-pad">${head('Choose a pickup time')}<p class="detail-copy">Choose the live ASAP promise or a later pickup window. The kitchen reserves capacity only when secure checkout creates your order.</p>${choices?`<div class="pickup-choices">${choices}</div>`:'<p class="info-line">No pickup window is available in the current schedule. Keep your bag and try again later, or call the deli.</p><a class="secondary full" href="tel:+18176705729">Call the deli</a>'}${visibility}<p class="fine">A paid order keeps the promise recorded at checkout. If the kitchen later reports a delay, the updated status is shown separately.</p></div>`);
+  const asap=publishedPromise?`<button class="pickup-choice" data-pickup-at="${esc(publishedPromise)}"><strong>ASAP</strong><span>Ready by ${esc(pickupStamp(publishedPromise))}</span></button>`:'',scheduled=slots.filter(slot=>slot.promised_at!==publishedPromise).slice(0,7).map(slot=>{const start=pickupTimeLabel(slot.starts_at),promise=pickupTimeLabel(slot.promised_at),window=start&&promise?start+'–'+promise:promise;return`<button class="pickup-choice" data-pickup-at="${esc(slot.promised_at)}"><strong>${esc(window)}</strong><span>Ready by ${esc(pickupStamp(slot.promised_at))}</span></button>`}).join(''),choices=asap+scheduled;
+  replaceDialog(`<div class="modal-pad">${head('Choose a pickup time')}<p class="detail-copy">Times are local to Grapevine. Your pickup time is reserved when checkout creates your order.</p>${choices?`<div class="pickup-choices">${choices}</div>`:'<p class="info-line">No pickup window is available in the current schedule. Keep your bag and try again later, or call the deli.</p><a class="secondary full" href="tel:+18176705729">Call the deli</a>'}${visibility}<p class="fine">A paid order keeps the promise recorded at checkout. If the kitchen later reports a delay, the updated status is shown separately.</p></div>`);
  }catch(error){
   if(requestGeneration!==viewRequestGeneration)return;selectedPickupAt=null;toast('Live pickup windows are unavailable. The kitchen’s current estimate will be used.');checkout();
  }
@@ -449,12 +547,15 @@ async function showOrder(entry){
  try{
   const response=await Deli.request('/orders/'+encodeURIComponent(entry.id),'GET',undefined,entry.token),order=response.order||response;
   if(requestGeneration!==statusRequestGeneration||trackedOrder?.id!==requestedOrderID)return;
-  const current={...entry,status:order.status,payment_status:order.payment_status,total:order.total_cents??entry.total,pickup_name:order.pickup_name||entry.pickup_name,fulfillment:order.fulfillment||entry.fulfillment,lines:Array.isArray(order.items)?order.items:entry.lines,checkout_url:Object.prototype.hasOwnProperty.call(order,'checkout_url')?secureCheckoutURL(order.checkout_url):entry.checkout_url,checkout_expires_at:Object.prototype.hasOwnProperty.call(order,'checkout_expires_at')?order.checkout_expires_at:entry.checkout_expires_at,updated_at:order.updated_at,time:entry.time||order.created_at};
+  const current={...entry,promised_at:order.promised_at,status:order.status,payment_status:order.payment_status,total:order.total_cents??entry.total,pickup_name:order.pickup_name||entry.pickup_name,fulfillment:order.fulfillment||entry.fulfillment,lines:Array.isArray(order.items)?order.items:entry.lines,checkout_url:Object.prototype.hasOwnProperty.call(order,'checkout_url')?secureCheckoutURL(order.checkout_url):entry.checkout_url,checkout_expires_at:Object.prototype.hasOwnProperty.call(order,'checkout_expires_at')?order.checkout_expires_at:entry.checkout_expires_at,updated_at:order.updated_at,time:entry.time||order.created_at};
   const historySaved=saveHistory(current),paid=paidStatus(order.payment_status),failed=['payment_failed','failed','expired'].includes(order.payment_status)||['payment_failed','expired'].includes(order.status),disputed=order.payment_status==='disputed',payment=paymentDetails(order),refund=refundNotice(order),cateringDeposit=isCateringDeposit(current,order);
   if((paid||disputed)&&pending?.id===entry.id){if(cartFingerprint()===pending.cart_fingerprint){cart=[];save('wd-platform-bag',cart)}if(historySaved){pending=null;save('wd-pending-checkout-v1',null)}renderBag()}
   if(failed&&pending?.id===entry.id&&historySaved){pending=null;save('wd-pending-checkout-v1',null);renderBag()}
-  const signature=JSON.stringify([order.id,order.status,order.payment_status,order.fulfillment,order.updated_at,order.refunded_cents,order.timeline,order.checkout_url,order.checkout_expires_at]);
+  const signature=JSON.stringify([order.id,order.status,order.payment_status,order.fulfillment,order.promised_at,order.items,order.pickup_name,order.updated_at,order.refunded_cents,order.timeline,order.checkout_url,order.checkout_expires_at]);
   if(dialog.open&&dialog.dataset.view==='status'&&signature===trackedOrderSignature)return;
+  const openHelp=dialog.open&&dialog.dataset.view==='status'&&dialog.querySelector?.('.order-help[open]');
+  const keepChoice=openHelp&&openHelp.dataset.order===order.id&&JSON.stringify(entry.lines)===JSON.stringify(order.items);
+  const helpIndex=keepChoice?openHelp.querySelector('select')?.value:null;
   trackedOrder=current;trackedOrderSignature=signature;
   const states=['new','preparing','ready','completed'],names=['Order received','Preparing your order','Ready for pickup','Picked up'],index=states.indexOf(order.status);
   const returnURL=secureCheckoutURL(current.checkout_url);
@@ -463,18 +564,37 @@ async function showOrder(entry){
   if(failed){title=cateringDeposit?'Catering deposit not completed':'Payment not completed';body=cateringDeposit?'<p class="info-line">No deposit payment was confirmed. Open the catering request to review the current quote before trying again.</p><a class="primary full" href="catering.html">View catering request</a>':'<p class="info-line">Your bag is still saved. Review it before trying payment again.</p><button class="primary full" data-action="bag">Review your bag</button>'}
   if(disputed){title=cateringDeposit?'Catering deposit under review':'Payment under review';body=`<p class="info-line">The payment processor reported a dispute on this ${cateringDeposit?'deposit':'order'}. Call the deli if you need help with the payment record.</p>${refund}<a class="secondary full" href="tel:+18176705729">Call the deli</a>`}
   if(paid&&cateringDeposit){const remaining=Math.max(0,Number(current.catering_quote_total||0)-Number(order.total_cents??entry.total??0));title=payment.fullyRefunded?'Catering deposit refunded':'Catering deposit confirmed';body=`<div class="success-circle" aria-hidden="true">${payment.fullyRefunded?'↩':'✓'}</div>${refund}${payment.fullyRefunded?'':`<p class="info-line">The deli has a confirmed deposit for this catering request.</p>${remaining?`<p class="fine">Quote amount remaining after this deposit: <strong>${money(remaining)}</strong>. Check the request for the agreed payment terms.</p>`:''}`}<p class="fine">This confirms payment only. It does not mean the catering order is ready for pickup or delivery.</p><a class="primary full" href="catering.html">View catering request</a>`}
-  else if(paid){title=payment.fullyRefunded?'Order refunded':order.status==='cancelled'?'Order cancelled':order.status==='ready'?'Your order is ready':order.status==='completed'?'Pickup complete':'Order received';body=payment.fullyRefunded?`<div class="success-circle" aria-hidden="true">↩</div>${refund}<p class="fine">Kitchen record: ${esc(customerStatusName(order.status))}.</p>`:`<div class="success-circle" aria-hidden="true">✓</div>${order.status==='cancelled'?'<p class="info-line">This order was cancelled.</p>':`<ol class="step-list">${states.map((state,i)=>`<li class="${i<index?'done':i===index?'current':''}">${names[i]}<small>${i===index?'Current kitchen status':i<index?'Complete':'Waiting'}</small></li>`).join('')}</ol>`}${refund}`}
-  const html=`<div class="modal-pad">${head(title)}<p><strong>${esc(order.id)}</strong> · ${esc(order.pickup_name||entry.pickup_name||'Pickup')}</p><p class="fine">${money(order.total_cents??entry.total??0)} · ${cateringDeposit?'Catering request payment':'Main Street pickup'}</p>${body}${cateringDeposit?'':notificationsMarkup(current,order)}<button class="secondary full" data-action="refresh-order">Refresh status</button><button class="text-link full" data-action="close" style="margin-top:10px">Back to the menu</button></div>`;
+  else if(paid){title=payment.fullyRefunded?'Order refunded':order.status==='cancelled'?'Order cancelled':order.status==='ready'?'Your order is ready':order.status==='completed'?'Pickup complete':order.status==='preparing'?'In the kitchen':'Order received';body=payment.fullyRefunded?`<div class="success-circle" aria-hidden="true">↩</div>${refund}<p class="fine">Kitchen record: ${esc(customerStatusName(order.status))}.</p>`:`${order.status==='cancelled'?'<p class="info-line">This order was cancelled.</p>':`<ol class="step-list">${states.map((state,i)=>`<li class="${i<index?'done':i===index?'current':''}">${names[i]}<small>${i===index?'Current kitchen status':i<index?'Complete':'Waiting'}</small></li>`).join('')}</ol>`}${refund}`}
+  const when=!cateringDeposit&&paid&&!payment.fullyRefunded&&order.status!=='cancelled'?pickupStamp(order.promised_at):'';
+  const html=`<div class="modal-pad">${head(title)}<p><strong>${esc(order.id)}</strong> · ${esc(order.pickup_name||entry.pickup_name||'Pickup')}</p><p class="fine">${money(order.total_cents??entry.total??0)} · ${cateringDeposit?'Catering request payment':'601 S Main Street, Grapevine'}</p>${when?`<p class="pickup-stamp">Scheduled pickup <strong>${esc(when)}</strong></p>`:''}${body}${cateringDeposit?'':(paid?orderHelp(order):'')+(paid&&!payment.fullyRefunded&&['new','preparing'].includes(order.status)?notificationsMarkup(current,order):'')}<button class="secondary full" data-action="refresh-order">Refresh status</button><button class="text-link full" data-action="close" style="margin-top:10px">Back to the menu</button></div>`;
   if(dialog.open&&dialog.dataset.view==='status')replaceDialog(html);else open(html,'status');
+  if(openHelp&&openHelp.dataset.order===order.id&&dialog.querySelector('.order-help')){
+   dialog.querySelector('.order-help').open=true;
+   if(keepChoice&&helpIndex&&$('#help-choice')){$('#help-choice').value=helpIndex;syncHelpItem()}
+  }
  }catch(e){
   if(requestGeneration!==statusRequestGeneration||trackedOrder?.id!==requestedOrderID)return;
+  // A good refresh after a failed poll must repaint even if the order has not changed.
+  trackedOrderSignature='';
   const returnURL=secureCheckoutURL(entry.checkout_url),expiry=entry.checkout_expires_at?new Date(entry.checkout_expires_at):null,expired=expiry&&!Number.isNaN(expiry.valueOf())&&expiry<=new Date(),cateringDeposit=isCateringDeposit(entry);
-  const html=`<div class="modal-pad">${head('Status temporarily unavailable')}<p class="info-line">${cateringDeposit?'We could not refresh the deposit payment status. Your private catering request remains saved on this device.':'We could not refresh payment or kitchen status. Your bag and order details are still saved.'}</p>${returnURL&&!expired?`<a class="primary full" href="${esc(returnURL)}">Return to secure payment ↗</a>`:''}${cateringDeposit?'<a class="secondary full" href="catering.html">View catering request</a>':''}<button class="secondary full" data-action="refresh-order">Try status again</button><button class="text-link full" data-action="close" style="margin-top:10px">Back to the menu</button></div>`;
-  if(dialog.open&&dialog.dataset.view==='status')replaceDialog(html);else open(html,'status');toast(e.message)
+  const cached=!cateringDeposit&&['paid','partially_refunded'].includes(entry.payment_status)&&['new','preparing','ready','completed'].includes(entry.status);
+  const when=cached?pickupStamp(entry.promised_at):'';
+  const lastKnown=cached?`<p class="pickup-stamp">Saved order · ${esc(entry.id)}${entry.pickup_name?' · '+esc(entry.pickup_name):''}${when?`<strong>${esc(when)}</strong>`:''}</p>
+   ${orderHelp({id:entry.id,pickup_name:entry.pickup_name,items:entry.lines})}`:'';
+  const message=cateringDeposit?'We could not refresh the deposit payment status. Your catering request is saved on this device.':cached?'These are the last saved details. Check again or call the deli to confirm before leaving.':'We could not refresh payment or kitchen status. Check again before placing another order.';
+  const html=`<div class="modal-pad">${head('Status temporarily unavailable')}<p class="info-line">${message}</p>${lastKnown}${!paidStatus(entry.payment_status)&&returnURL&&!expired?`<a class="primary full" href="${esc(returnURL)}">Return to secure payment ↗</a>`:''}${cateringDeposit?'<a class="secondary full" href="catering.html">View catering request</a>':''}<button class="secondary full" data-action="refresh-order">Try status again</button><button class="text-link full" data-action="close" style="margin-top:10px">Back to the menu</button></div>`;
+  if(dialog.open&&dialog.dataset.view==='status'){
+   const help=dialog.querySelector?.('.order-help[open]'),choice=help?.querySelector('select')?.value;
+   replaceDialog(html);
+   if(help&&help.dataset.order===entry.id&&dialog.querySelector('.order-help')){
+    dialog.querySelector('.order-help').open=true;
+    if(choice&&$('#help-choice')){$('#help-choice').value=choice;syncHelpItem()}
+   }
+  }else open(html,'status');
  }finally{if(statusInFlight?.generation===requestGeneration)statusInFlight=null}
 }
 
-function orders(){open(`<div class="modal-pad">${head('Your orders')}<p class="fine">We securely check each order’s current status. Menu prices and availability are checked again when you reorder.</p>${history.length?history.map((entry,i)=>{const catering=isCateringDeposit(entry),summary=catering?'Catering deposit':(entry.lines||[]).reduce((sum,line)=>sum+line.quantity,0)+' items';return`<div class="order-history"><header><span>${esc(entry.id)}</span><span>${money(entry.total||0)}</span></header><p>${summary} · ${new Date(entry.time).toLocaleDateString()} · ${esc((entry.payment_status||entry.status||'pending').replaceAll('_',' '))}</p><div class="actions">${entry.token?`<button class="secondary" data-status="${i}">View status</button>`:'<span class="fine">Private status access expired</span>'}${paidStatus(entry.payment_status)&&!catering?`<button class="secondary" data-reorder="${i}">Order again ↗</button>`:''}</div></div>`}).join(''):'<div class="empty-state"><h3>No online orders yet</h3><p>Orders placed here will appear after secure checkout begins.</p><button class="primary" data-action="browse">Browse menu</button></div>'}</div>`,'orders')}
+function orders(){open(`<div class="modal-pad">${head('Your orders')}<p class="fine">We securely check each order’s current status. Menu prices and availability are checked again when you reorder.</p>${history.length?history.map((entry,i)=>{const catering=isCateringDeposit(entry),summary=catering?'Catering deposit':((count)=>count+(count===1?' item':' items'))((entry.lines||[]).reduce((sum,line)=>sum+line.quantity,0));return`<div class="order-history"><header><span>${esc(entry.id)}</span><span>${money(entry.total||0)}</span></header>${!catering&&paidStatus(entry.payment_status)&&entry.status!=='cancelled'&&pickupStamp(entry.promised_at)?`<p>Scheduled pickup · ${esc(pickupStamp(entry.promised_at))}</p>`:''}<p>${summary} · ${new Date(entry.time).toLocaleDateString()} · ${esc((entry.payment_status||entry.status||'pending').replaceAll('_',' '))}</p><div class="actions">${entry.token?`<button class="secondary" data-status="${i}">View status</button>`:'<span class="fine">Private status access expired</span>'}${paidStatus(entry.payment_status)&&!catering?`<button class="secondary" data-reorder="${i}">Order again ↗</button>`:''}</div></div>`}).join(''):'<div class="empty-state"><h3>No online orders yet</h3><p>Orders placed here will appear after secure checkout begins.</p><button class="primary" data-action="browse">Browse menu</button></div>'}</div>`,'orders')}
 function visit(){open(`<div class="modal-pad">${head('Location and contact')}<p class="eyebrow">WEINBERGER’S DELI</p><h3>601 S Main Street<br>Grapevine, TX 76051</h3><p class="detail-copy">Pickup at our Main Street location in Grapevine.</p><div class="visit-actions"><a class="primary" href="https://www.google.com/maps/search/?api=1&query=Weinbergers+Deli+601+S+Main+St+Grapevine+TX" target="_blank" rel="noopener">Directions ↗</a><a class="secondary" href="tel:+18176705729">Call the deli</a></div><p class="fine">Check current opening hours and allergy questions directly with the deli.</p><a class="text-link" href="https://weinbergersdeli.com/" target="_blank" rel="noopener">Official website ↗</a></div>`,'visit')}
 function choose(){
  $('#filter-panel').open=true;
@@ -642,7 +762,12 @@ document.addEventListener('click',event=>{
 },true);
 document.addEventListener('input',event=>{if(['search','include-ingredients','exclude-ingredients','max-price'].includes(event.target.id))resetVisibleItems()},true);
 document.addEventListener('change',event=>{if(event.target.id==='sort-menu')resetVisibleItems()},true);
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.usualSave!==undefined)return openSaveUsual(+b.dataset.usualSave);if(b.dataset.usualAdd)return addUsual(b.dataset.usualAdd);if(b.dataset.usualEdit){const entry=usuals.find(value=>value.id===b.dataset.usualEdit);if(entry)return openProduct(entry.line.menu_item_id,null,'push',entry.id);return}if(b.dataset.usualRename)return openRenameUsual(b.dataset.usualRename);if(b.dataset.usualDelete)return deleteUsual(b.dataset.usualDelete);if(b.dataset.compare)return toggleComparison(b.dataset.compare);if(b.dataset.ingredient){discoveryFilters.include=b.dataset.ingredient;$('#include-ingredients').value=discoveryFilters.include;category='All';savedOnly=false;query='';$('#search').value='';renderMenu('push');return goMenu()}if(b.dataset.product)return openProduct(b.dataset.product);if(b.dataset.favorite){const id=b.dataset.favorite;favorites.has(id)?favorites.delete(id):favorites.add(id);save('wd-platform-favorites',[...favorites]);renderMenu();return toast(favorites.has(id)?'Saved for next time.':'Removed from saved.')}if(b.dataset.category){category=b.dataset.category;savedOnly=false;renderMenu('push');if(dialog.open&&dialog.dataset.view==='categories')goMenu();return}if(b.dataset.choice){category=b.dataset.choice;savedOnly=false;query='';$('#search').value='';renderMenu('push');return goMenu()}if(b.dataset.remove!==undefined)return removeCartLine(+b.dataset.remove);if(b.dataset.qty!==undefined){cart[+b.dataset.qty].quantity+=+b.dataset.delta;cart=cart.filter(l=>l.quantity>0);return bagSave()}if(b.dataset.edit!==undefined)return openProduct(cart[+b.dataset.edit].menu_item_id,+b.dataset.edit);if(b.dataset.status!==undefined)return showOrder(history[+b.dataset.status]);if(b.dataset.reorder!==undefined){cart=structuredClone(history[+b.dataset.reorder].lines||[]);bagSave();openBag();return toast('Review your bag. Availability will be checked at checkout.')}if(b.dataset.view){selectBottomNav(b.dataset.view);if(b.dataset.view==='visit')return visit();if(b.dataset.view==='orders')return orders();savedOnly=b.dataset.view==='saved';category='All';query='';$('#search').value='';renderMenu('push');return goMenu()}switch(b.dataset.action){case'compare':return showComparison();case'clear-compare':compared=[];return renderMenu('push');case'clear-filters':return clearDiscovery();case'reset-menu':category='All';query='';savedOnly=false;$('#search').value='';return clearDiscovery();case'clear-customization':return clearCustomization();case'categories':return showCategories();case'share-comparison':return shareComparison();case'share-item':return shareItem();case'usual-save-confirm':return saveUsual(+b.dataset.lineIndex);case'usual-rename-confirm':return renameUsual(b.dataset.usualId);case'undo-remove':return undoCartRemoval();case'close':return close();case'bag':return openBag();case'browse':return goMenu();case'official-order':return officialOrder();case'pending-order':return showOrder(pending);case'plus':activeQuantity=Math.min(20,activeQuantity+1);return updateProductPrice();case'minus':activeQuantity=Math.max(1,activeQuantity-1);return updateProductPrice();case'add':return addProduct();case'checkout':return checkout();case'change-pickup':return changePickupTime();case'start-payment':return startPayment(b);case'retry-attempt-save':return retryAttemptSave(b);case'retry-recovery-save':return retryRecoverySave(b);case'retry-payment':return submitCheckout(b);case'refresh-order':return showOrder(trackedOrder)}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.usualSave!==undefined)return openSaveUsual(+b.dataset.usualSave);if(b.dataset.usualAdd)return addUsual(b.dataset.usualAdd);if(b.dataset.usualEdit){const entry=usuals.find(value=>value.id===b.dataset.usualEdit);if(entry)return openProduct(entry.line.menu_item_id,null,'push',entry.id);return}if(b.dataset.usualRename)return openRenameUsual(b.dataset.usualRename);if(b.dataset.usualDelete)return deleteUsual(b.dataset.usualDelete);if(b.dataset.compare)return toggleComparison(b.dataset.compare);if(b.dataset.ingredient){discoveryFilters.include=b.dataset.ingredient;$('#include-ingredients').value=discoveryFilters.include;category='All';savedOnly=false;query='';$('#search').value='';renderMenu('push');return goMenu()}if(b.dataset.product)return openProduct(b.dataset.product);if(b.dataset.favorite){const id=b.dataset.favorite;favorites.has(id)?favorites.delete(id):favorites.add(id);save('wd-platform-favorites',[...favorites]);renderMenu();return toast(favorites.has(id)?'Saved for next time.':'Removed from saved.')}if(b.dataset.category){category=b.dataset.category;savedOnly=false;renderMenu('push');if(dialog.open&&dialog.dataset.view==='categories')goMenu();return}if(b.dataset.choice){category=b.dataset.choice;savedOnly=false;query='';$('#search').value='';renderMenu('push');return goMenu()}if(b.dataset.remove!==undefined)return removeCartLine(+b.dataset.remove);if(b.dataset.qty!==undefined){cart[+b.dataset.qty].quantity+=+b.dataset.delta;cart=cart.filter(l=>l.quantity>0);return bagSave()}if(b.dataset.edit!==undefined)return openProduct(cart[+b.dataset.edit].menu_item_id,+b.dataset.edit);if(b.dataset.status!==undefined)return showOrder(history[+b.dataset.status]);if(b.dataset.reorder!==undefined){cart=structuredClone(history[+b.dataset.reorder].lines||[]);bagSave();openBag();return toast('Review your bag. Availability will be checked at checkout.')}if(b.dataset.view){selectBottomNav(b.dataset.view);if(b.dataset.view==='visit')return visit();if(b.dataset.view==='orders')return orders();savedOnly=b.dataset.view==='saved';category='All';query='';$('#search').value='';renderMenu('push');return goMenu()}switch(b.dataset.action){case'compare':return showComparison();case'clear-compare':compared=[];return renderMenu('push');case'clear-filters':return clearDiscovery();case'reset-menu':category='All';query='';savedOnly=false;$('#search').value='';return clearDiscovery();case'clear-customization':return clearCustomization();case'categories':return showCategories();case'share-comparison':return shareComparison();case'share-item':return shareItem();case'usual-save-confirm':return saveUsual(+b.dataset.lineIndex);case'usual-rename-confirm':return renameUsual(b.dataset.usualId);case'undo-remove':return undoCartRemoval();case'close':return close();case'bag':return openBag();case'browse':return goMenu();case'official-order':return officialOrder();case'pending-order':return showOrder(pending);case'plus':activeQuantity=Math.min(20,activeQuantity+1);return updateProductPrice();case'minus':activeQuantity=Math.max(1,activeQuantity-1);return updateProductPrice();case'jump-recipe':{
+ const section=dialog.querySelector('.keep-recipe');
+ if(!section)return;
+ section.open=true;section.querySelector('summary').focus({preventScroll:true});section.scrollIntoView({block:'center'});
+ return;
+}case'save-recipe':return addProduct(true);case'add':return addProduct();case'checkout':return checkout();case'change-pickup':return changePickupTime();case'start-payment':return startPayment(b);case'retry-attempt-save':return retryAttemptSave(b);case'retry-recovery-save':return retryRecoverySave(b);case'retry-payment':return submitCheckout(b);case'refresh-order':return showOrder(trackedOrder)}});
 $('#include-ingredients').value=discoveryFilters.include;$('#exclude-ingredients').value=discoveryFilters.exclude;$('#max-price').value=discoveryFilters.max;$('#search').value=query;$('#sort-menu').value=sortMode;
 for(const [selector,key] of [['#include-ingredients','include'],['#exclude-ingredients','exclude'],['#max-price','max']])$(selector).addEventListener('input',e=>{discoveryFilters[key]=e.target.value.trim();renderMenu()});
 $('#sort-menu').addEventListener('change',e=>{sortMode=e.target.value;renderMenu('push')});

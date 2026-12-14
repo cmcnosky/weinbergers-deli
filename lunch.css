@@ -1,0 +1,53 @@
+/* Keep the return visit to one compact row. */
+#lunch-shortcut {
+  --wine: #68162a;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 10px 0;
+  padding: 10px 12px;
+  background: #fff4d7;
+  border: 1px solid var(--wine);
+  border-left-width: 5px;
+  border-radius: 5px;
+  color: #231916;
+  text-align: left;
+  grid-column: 1 / -1;
+}
+#lunch-shortcut .lunch-recipe { min-width: 0; flex: 1; overflow-wrap: anywhere }
+#lunch-shortcut .lunch-kicker { display: flex; align-items: center; flex-wrap: wrap; gap: 0 12px; margin: -4px 0 1px; color: var(--wine) }
+#lunch-shortcut .lunch-kicker span { font: 800 12px/1.25 var(--sans, sans-serif); letter-spacing: .045em; text-transform: uppercase }
+#lunch-shortcut .lunch-kicker button { color: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; font-weight: 700; min-height: 32px; padding: 0; border: 0; background: transparent }
+#lunch-shortcut .lunch-recipe strong { display: block; font-size: 19px; line-height: 1.15 }
+#lunch-shortcut .lunch-description, #lunch-shortcut .lunch-problem { display: block; margin-top: 4px; font-size: 14px; font-weight: 550; line-height: 1.3 }
+#lunch-shortcut .lunch-description { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden }
+#lunch-shortcut .lunch-add { display: grid; align-content: center; min-height: 48px; flex: none; gap: 2px; background: var(--wine); color: #fff9ea; font: 750 16px/1.25 var(--sans, sans-serif); border: 0; border-radius: 4px; padding: 10px 15px; text-align: center; max-width: 42% }
+#lunch-shortcut .lunch-add span+span { font-size: 14px; color: #ffda76 }
+#lunch-shortcut .lunch-add:hover { background: #49101d }
+#dialog :is(.keep-recipe,.order-help,.pickup-stamp) { margin: 14px 0 8px; border: 1.5px solid #68162a; background: #fff8ea; color: #301719; border-radius: 5px; padding: 0 13px; overflow-wrap: anywhere }
+#dialog :is(.keep-recipe,.order-help)[open] { padding-bottom: 12px }
+#dialog :is(.keep-recipe,.order-help) summary { font-size: 17px; font-weight: 800; color: #68162a; cursor: pointer; padding: 14px 0 }
+#dialog :is(.keep-recipe,.order-help) label { display: block; font-size: 15px; margin-bottom: 5px; font-weight: 750 }
+#dialog :is(.keep-recipe,.order-help) :is(input,select) { width: 100%; max-width: 100%; height: 46px; padding: 0 8px; background: white; color: #25191a; font-size: 16px; border: 1px solid #68162a; border-radius: 3px }
+#dialog :is(.keep-recipe,.order-help) p { font-size: 15px; line-height: 1.35; margin: 9px 0 12px }
+#dialog .help-item:not([hidden]) { display: grid; gap: 5px; margin: 12px 0; padding: 10px 0; border-block: 1px solid #caa666; font-size: 16px; line-height: 1.35 }
+#dialog .help-item[hidden] { display: none }
+#dialog .pickup-stamp { padding: 11px 13px; font-size: 15px }
+#dialog .pickup-stamp strong { display: block; font-size: 19px; margin-top: 3px; color: #68162a }
+@media(max-width:450px){
+  #lunch-shortcut { padding: 8px; gap: 8px }
+  #lunch-shortcut .lunch-add { padding: 10px; font-size: 15px }
+  #lunch-shortcut .lunch-kicker { gap: 0 8px }
+}
+
+#dialog .product-share { display:flex; flex-wrap:wrap; align-items:center; gap:0 18px }
+#dialog .product-share .text-link { min-height:44px; font-size:15px; padding:4px 0; margin:0; line-height:1.25 }
+#dialog .product-share [data-action="jump-recipe"] { color:#68162a }
+#dialog .keep-recipe .secondary, #dialog .order-help a.secondary { font-size:16px; line-height:1.2; min-height:48px; white-space: normal }
+#dialog #recipe-incomplete, #dialog #recipe-error { color:#68162a; font-weight:700 }
+#dialog .keep-recipe { scroll-margin-bottom: 100px }
+#dialog .order-help { scroll-margin-top: 20px }
+
+#dialog .recipe-change { display:block; margin: 14px 0; padding: 14px; border: 2px solid #68162a; background: #fff1cb; color: #541626; font-size: 16px; font-weight: 700; line-height: 1.4 }
+#dialog .recipe-change input { width: 22px; height: 22px; vertical-align: middle; margin: 0 6px 0 0 }

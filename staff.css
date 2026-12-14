@@ -544,7 +544,7 @@
 
 .ticket-actions {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 48px;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px;
   margin-top: 16px;
 }
@@ -1205,3 +1205,34 @@
 .stock-thumb{display:grid;place-items:center;width:66px;height:66px;border:1px solid var(--line);background:#ecece5;color:#7a7e75;font:700 30px var(--display)}
 @media(max-width:640px){.stock-thumb{width:54px;height:54px}}
 .integration-card.configured{border-top:8px solid var(--green)}.integration-card.attention{border-top:8px solid var(--staff-maroon)}.integration-card.neutral{border-top:8px solid #777b73}
+
+/* Keep sequence numbers, names, and changes in the same order on the board and the receipt. */
+.staff-body .ticket-top { flex-wrap: wrap; gap: 6px }
+.staff-body .ticket h3 { overflow-wrap: anywhere; font-size: clamp(20px,2vw,27px) }
+.staff-body .ticket-time { font-size: 13px; letter-spacing: 0 }
+.staff-body .ticket-pickup { color: var(--staff-maroon); font-size: 18px; line-height: 1.25; font-weight: 850; margin: 10px 0 5px }
+.staff-body .ticket-meta { font-size: 14px; text-transform: none; letter-spacing: 0; margin: 5px 0 0; color: var(--staff-ink) }
+.staff-body .ticket-item,.staff-body .print-ticket,.staff-body .ticket-meta { overflow-wrap: anywhere }
+.staff-body .ticket-who { display: block; color: var(--staff-maroon); font-size: 14px; font-weight: 750; margin-bottom: 3px }
+.staff-body .ticket-item strong { font-size: 18px }
+.staff-body .ticket-choices { display: block; margin-top: 5px; font-size: 16px; font-weight: 700; line-height: 1.32 }
+.staff-body .ticket-item small,.staff-body .ticket-item .request { font-size: 14px }
+@media print {
+ body.printing-ticket,body.printing-ticket #staff-dialog,body.printing-ticket #staff-dialog-content,body.printing-ticket .modal-pad { margin: 0!important; padding: 0!important; overflow: visible!important; min-width: 0!important; max-height: none!important; height: auto!important; background: white!important; border: 0!important; box-shadow: none!important }
+ body.printing-ticket #staff-dialog { position: static!important; width: 100%!important; max-width: none!important; transform: none!important }
+ .printing-ticket .print-ticket * { color: black!important; letter-spacing: normal!important; background: white!important; text-transform: none!important }
+ .printing-ticket .print-ticket h2 { font-size: 14pt!important; margin: 0!important }
+ .printing-ticket .print-ticket .ticket-pickup { break-after: avoid; font-size: 13pt; border-block: 2px solid; padding: 5px 0 }
+ .printing-ticket .print-ticket .ticket-item { break-inside: avoid; grid-template-columns: 20pt minmax(0,1fr); gap: 3pt; padding: 7pt 0; border-bottom: 1px dashed black }
+ .printing-ticket .print-ticket :is(.ticket-who, .ticket-choices, .ticket-item strong, .ticket-item b, .ticket-item .request, .staff-subtitle) { font-size: 11pt!important; line-height: 1.2!important }
+ .printing-ticket .print-ticket .request { padding: 3pt; border: 1px solid }
+ .printing-ticket .print-ticket :is(.fine,small) { font-size: 9pt!important }
+}
+
+.staff-body .ticket-actions .secondary { font-size: 16px; padding-inline: 12px }
+.staff-body .ticket-actions .secondary:only-child { grid-column: 1 / -1 }
+.staff-body .ticket-actions .primary { font-size: 13px; padding-inline: 6px; overflow-wrap: anywhere }
+@media print {
+ .printing-ticket .print-ticket .ticket-pickup { text-wrap: balance; line-height: 1.25; font-size: 12pt }
+ .printing-ticket .print-ticket .fine { margin: 5pt 0 }
+}

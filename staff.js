@@ -19,12 +19,50 @@ function request(path,method='GET',body){const sessionToken=token;return Deli.re
 function connected(ok,message){$('#connection-bar').classList.toggle('offline',!ok);$('#connection-state').textContent=message|| (ok?'● Connected':'● Connection interrupted');$('#last-refresh').textContent=lastSuccessfulRefresh?'Last update '+lastSuccessfulRefresh.toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'}):''}
 
 function ticket(order){
- const minutes=Math.max(0,Math.floor((Date.now()-new Date(order.created_at))/60000)),next={new:'preparing',preparing:'ready',ready:'completed'}[order.status],held=!paymentConfirmed(order.payment_status);
- return `<article class="ticket${held?' payment-hold':''}"><div class="ticket-top"><h3>${esc(order.id)}</h3><span class="ticket-time ${minutes>(order.promised_minutes||20)?'late':''}">${minutes}m elapsed</span></div><p class="ticket-meta">${esc(order.pickup_name||'Pickup')} · ${held?'Payment hold':'Paid pickup'}</p>${held?`<p class="ticket-payment-hold" role="status"><strong>HOLD — payment needs review</strong><span>${esc(String(order.payment_status||'unconfirmed').replaceAll('_',' '))}. Ask a manager before preparing or handing over this order.</span></p>`:''}${(order.items||[]).map(line=>`<div class="ticket-item"><b>${line.quantity}×</b><div><strong>${esc(line.name)}</strong>${optionText(line)?`<small>${esc(optionText(line))}</small>`:''}${line.recipient_name?`<span class="request"><strong>For ${esc(line.recipient_name)}</strong></span>`:''}${line.note?`<span class="request">Request: ${esc(line.note)}</span>`:''}</div></div>`).join('')}<div class="ticket-actions">${next&&!held?`<button class="primary" data-next="${esc(order.id)}" data-status="${next}">${{new:'Start preparing →',preparing:'Mark ready ✓',ready:'Confirm pickup ✓'}[order.status]}</button>`:''}<button class="secondary" data-detail="${esc(order.id)}" aria-label="Details for ${esc(order.id)}">Details</button></div></article>`;
+ const next={new:'preparing',preparing:'ready',ready:'completed'}[order.status],held=!paymentConfirmed(order.payment_status);
+ const when=ticketTiming(order),action={new:'Start preparing →',preparing:'Mark ready ✓',ready:'Confirm pickup ✓'}[order.status];
+ return `<article class="ticket${held?' payment-hold':''}">
+  <div class="ticket-top"><h3>${esc(order.id)}</h3><span class="ticket-time${when.late?' late':''}">${esc(when.clock)}</span></div>
+  <div class="ticket-pickup">${esc(when.label)}</div>
+  <p class="ticket-meta">${esc(order.pickup_name||'Pickup')} · ${held?'Payment hold':'Paid pickup'}</p>
+  ${held?paymentWarning(order):''}
+  ${(order.items||[]).map((line,i)=>ticketLine(line,i)).join('')}
+  <div class="ticket-actions">${next&&!held?`<button class="primary" data-next="${esc(order.id)}" data-status="${next}">${action}</button>`:''}<button class="secondary" data-detail="${esc(order.id)}" aria-label="Details for ${esc(order.id)}">Details</button></div>
+ </article>`;
+}
+function deliTime(ms){
+ return new Date(ms).toLocaleString('en-US',{timeZone:'America/Chicago',weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+}
+function ticketTiming(order,now=Date.now()){
+ const promise=Date.parse(order.promised_at),placed=Date.parse(order.created_at),estimate=Number(order.promised_minutes);
+ const scheduled=Number.isFinite(promise),canEstimate=Number.isFinite(estimate)&&estimate>0;
+ const sortAt=scheduled?promise:Number.isFinite(placed)?placed+(canEstimate?estimate*60000:0):Infinity;
+ const label=scheduled?'Pickup · '+deliTime(promise):canEstimate?estimate+' min estimate':'Pickup time unavailable';
+ const mins=Math.trunc((promise-now)/60000);
+ const counting=scheduled&&paymentConfirmed(order.payment_status)&&['new','preparing'].includes(order.status);
+ const elapsed=Number.isFinite(placed)?Math.max(0,Math.floor((now-placed)/60000))+'m elapsed':'Time unavailable';
+ const clock=!paymentConfirmed(order.payment_status)?'On hold':order.status==='ready'?'Ready':!counting?elapsed:mins<0?(-mins)+'m late':mins===0?'Due now':'Due in '+mins+'m';
+ return {label,clock,late:counting&&mins<0,sortAt};
+}
+function paymentWarning(order){
+ return `<p class="ticket-payment-hold" role="status"><strong>HOLD — payment needs review</strong><span>${esc(String(order.payment_status||'unconfirmed').replaceAll('_',' '))}. Ask a manager before preparing or handing over this order.</span></p>`;
+}
+function ticketLine(line,index,prices=false){
+ const choices=optionText(line);
+ return `<div class="ticket-item">
+  <b>${esc(line.quantity)}×</b>
+  <div><span class="ticket-who">Item ${index+1}${line.recipient_name?' · For '+esc(line.recipient_name):''}</span>
+  <strong>${esc(line.name)}</strong>
+  ${choices?`<span class="ticket-choices">${esc(choices)}</span>`:line.note?'':'<small>As listed</small>'}
+  ${line.note?`<span class="request">Request · ${esc(line.note)}</span>`:''}
+  ${prices&&line.line_cents!=null?`<small>${money(line.line_cents)}</small>`:''}</div>
+ </div>`;
 }
 
 function renderQueue(){
  const eligible=orders.filter(order=>['new','preparing','ready'].includes(order.status));
+ const due=new Map(eligible.map(order=>[order,ticketTiming(order).sortAt]));
+ eligible.sort((a,b)=>due.get(a)-due.get(b));
  $('#active-count').textContent=eligible.filter(order=>['new','preparing','ready'].includes(order.status)).length;
  $('#ready-count').textContent=eligible.filter(order=>order.status==='ready'&&paymentConfirmed(order.payment_status)).length;
  $('#done-count').textContent=eligible.filter(order=>order.status==='preparing'&&paymentConfirmed(order.payment_status)).length;
@@ -90,7 +128,10 @@ function view(name){
 
 function orderDetail(id){
  const order=findOrder(id);if(!order)return;selectedOrder=order;const remaining=Math.max(0,order.total_cents-(order.refunded_cents||0));
- open(esc(order.id),`<div class="print-ticket"><h2>${esc(order.id)}</h2><p class="staff-subtitle">${esc(order.pickup_name||'Pickup')} · ${esc(statusName(order.status))} · ${money(order.total_cents)}</p><p class="fine">Placed ${new Date(order.created_at).toLocaleString()} · ${order.promised_minutes||settings.prep_minutes} minute estimate</p><div class="checkout-lines">${(order.items||[]).map(line=>`<p><span>${line.quantity} × ${esc(line.name)}<small>${line.recipient_name?'For '+esc(line.recipient_name)+' · ':''}${esc(optionText(line))}${line.note?' · '+esc(line.note):''}</small></span><strong>${money(line.line_cents)}</strong></p>`).join('')}</div><p class="fine">Payment: ${esc(order.payment_status)} · Refunded: ${money(order.refunded_cents||0)}</p></div><div class="ticket-detail-actions"><button class="secondary full" data-print="${esc(order.id)}">Print ticket</button>${manager()&&['new','preparing'].includes(order.status)?`<button class="danger full" data-cancel="${esc(order.id)}">Cancel order</button>`:''}${manager()&&paymentConfirmed(order.payment_status)&&remaining?`<button class="secondary full" data-refund="${esc(order.id)}">Refund up to ${money(remaining)}</button>`:''}</div>`)
+ open(esc(order.id),`<div class="print-ticket"><h2>${esc(order.id)}</h2><p class="staff-subtitle">${esc(order.pickup_name||'Pickup')} · ${esc(statusName(order.status))} · ${money(order.total_cents)}</p><p class="ticket-pickup">${esc(ticketTiming(order).label)}</p>
+  ${!paymentConfirmed(order.payment_status)?paymentWarning(order):''}
+  <div class="ticket-receipt">${(order.items||[]).map((line,i)=>ticketLine(line,i,true)).join('')}</div>
+  ${Number.isFinite(Date.parse(order.created_at))?`<p class="fine">Placed ${esc(deliTime(Date.parse(order.created_at)))}</p>`:''}<p class="fine">Payment: ${esc(order.payment_status)} · Refunded: ${money(order.refunded_cents||0)}</p></div><div class="ticket-detail-actions"><button class="secondary full" data-print="${esc(order.id)}">Print ticket</button>${manager()&&['new','preparing'].includes(order.status)?`<button class="danger full" data-cancel="${esc(order.id)}">Cancel order</button>`:''}${manager()&&paymentConfirmed(order.payment_status)&&remaining?`<button class="secondary full" data-refund="${esc(order.id)}">Refund up to ${money(remaining)}</button>`:''}</div>`)
 }
 function refundForm(id){const order=findOrder(id);if(!order)return;const remaining=order.total_cents-(order.refunded_cents||0),attempt=refundAttempts[id];if(attempt){open('Confirm refund status',`<p class="staff-subtitle">A ${money(attempt.body.amount_cents)} refund request for ${esc(id)} is awaiting a confirmed response.</p><p class="info-line">Reason: ${esc(attempt.body.reason)}. Retrying sends the same idempotency key and cannot create a second refund.</p><button class="danger full" data-refund-confirm="${esc(id)}">Retry the same refund request</button><button class="secondary full" data-action="close">Close</button>`);return}open('Refund '+esc(id),`<p class="staff-subtitle">Refunds are submitted to the payment processor. Confirm the amount and record a reason.</p><label class="staff-field">Amount<input id="refund-amount" type="number" min="0.01" max="${(remaining/100).toFixed(2)}" step="0.01" value="${(remaining/100).toFixed(2)}"></label><label class="staff-field">Reason<textarea id="refund-reason" minlength="3" maxlength="180" required></textarea></label><button class="danger full" data-refund-confirm="${esc(id)}">Submit refund</button>`)}
 
