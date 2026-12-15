@@ -107,3 +107,29 @@ body #dialog[data-view=product] details.option-group[data-kind=bread] .option-la
  #lunch-strip [data-lunch=library]{--pic:url('assets/service-book.svg')}
  #lunch-strip a[href*="counter="]{--pic:url('assets/service-counter.svg')}
 }
+
+/* A single price notice for a section of unpriced extras. Individual labels
+   stay available to screen readers, and show visually on selection. */
+body #dialog[data-view=product] .choice-pricing{margin:0 -8px 4px;padding:9px 10px;background:#f8eacb;border-bottom:1px solid #741830;color:#64142a;font-weight:700;font-size:.92rem;line-height:1.35}
+body #dialog[data-view=product] .shared-pricing .option-label{min-height:47px;display:flex;align-items:center;gap:10px;padding:8px 2px;line-height:1.28}
+body #dialog[data-view=product] .shared-pricing .option-label input{margin:0;flex:none}
+body #dialog[data-view=product] .shared-pricing .option-label>span{flex:1;min-width:0;overflow-wrap:anywhere}
+body #dialog[data-view=product] .shared-pricing .option-label small{font-size:.83rem;max-width:7.4em;line-height:1.25;white-space:normal;text-align:right}
+body #dialog[data-view=product] .shared-pricing .option-label:has(input:not(:checked)) .price-pending{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+body #dialog[data-view=product] .shared-pricing .option-label[hidden]{display:none!important}
+body #dialog[data-view=product] .shared-pricing .option-label:has(input:checked){background:#ffedb2;padding-inline:8px}
+body #dialog[data-view=product] .shared-pricing .option-label:focus-within{outline:2px solid #68172a;outline-offset:1px}
+@media(min-width:780px){
+ body #dialog[data-view=product] .shared-pricing{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+ body #dialog[data-view=product] .choice-pricing{grid-column:1/-1}
+}
+body #dialog[data-view=product] .shared-pricing .option-label small{flex:0 0 auto;width:auto;min-width:0;margin:0;padding:0}
+body #dialog[data-view=product] .shared-pricing .option-label span{min-width:min(105px,60%)}
+body #dialog[data-view=product] .shared-pricing .option-label{flex-wrap:wrap}
+body #dialog[data-view=product] .shared-pricing .option-label:has(input:checked) small{margin-left:auto}
+body #dialog[data-view=product] .shared-pricing .choice-pricing{position:sticky;top:-5px;z-index:1}
+@media(max-width:360px){body #dialog[data-view=product] .shared-pricing .option-label:has(input:checked){display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px}
+body #dialog[data-view=product] .shared-pricing .option-label:has(input:checked) small{grid-column:2;margin:0;max-width:100%;text-align:left}
+body #dialog[data-view=product] .shared-pricing .option-label input:checked{grid-row:1/3}
+body #dialog[data-view=product] .customization-options{padding-inline:9px}
+body #dialog[data-view=product] .shared-pricing .option-label:has(input:checked) span{min-width:0}}

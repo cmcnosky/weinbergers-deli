@@ -288,7 +288,7 @@ function choiceMarkup(group,option,count,controlId,included=false){
  const price=included?'Included':optionPriceLabel(option),disabled=option.ui_selectable===false?'disabled':'',status=option.ui_selectable===false?'Unavailable':price;
  if(group.display_type==='quantity-select')return`<div class="option-quantity-row customization-choice" data-option-search="${esc(option.name.toLowerCase())}"><label for="${controlId}">${esc(option.name)} <small>${esc(status||'Included')}</small></label><input class="modifier-count" id="${controlId}" data-option="${esc(option.id)}" aria-label="${esc(option.name)} quantity" type="number" inputmode="numeric" min="0" max="${option.selection_max??99}" value="${count}" ${disabled}></div>`;
  const type=group.selection_min>0&&(group.display_type==='single-select'||group.selection_max===1)?'radio':'checkbox';
- return`<label class="option-label customization-choice" data-option-search="${esc(option.name.toLowerCase())}"><input class="option-choice" ${included?'data-included':''} id="${controlId}" type="${type}" name="${esc(group.id)}" value="${esc(option.id)}" ${count?'checked':''} ${disabled}><span>${esc(option.name)}</span><small class="${/confirm$/i.test(price)?'price-pending':''}">${esc(status)}</small></label>`;
+ return`<label class="option-label customization-choice" data-option-search="${esc(option.name.toLowerCase())}"><input class="option-choice" ${included?'data-included':''} id="${controlId}" type="${type}" name="${esc(group.id)}" value="${esc(option.id)}" ${count?'checked':''} ${disabled}><span>${esc(group.kind==='bread'?option.name.replace(/^Bread:\s*/i,''):option.name)}</span><small class="${option.ui_selectable!==false&&/confirm$/i.test(price)?'price-pending':''}">${esc(status)}</small></label>`;
 }
 
 // Only an optional, unresolved substitution for the recipe's own bread is a no-op.
@@ -311,11 +311,13 @@ function groupMarkup(group,selected,index){
  const standard=group.kind==='bread'?houseBread(activeProduct):null;
  const options=[...(group.options||[])].sort((a,b)=>Number(b===standard)-Number(a===standard));
  const count=selected.filter(id=>options.some(option=>option.id===id)).length;
+ const commonPrice=options.length>=4&&options.every(o=>o===standard||o.ui_selectable===false||optionPriceLabel(o)==='Price to confirm')&&options.some(o=>o!==standard&&o.ui_selectable!==false);
+ const priceNotice=commonPrice?`<p class="choice-pricing">${standard?'The deli confirms the price of bread changes.':'The deli confirms prices for these choices.'}</p>`:'';
  const choices=options.map((option,i)=>choiceMarkup(group,option,option===standard?!count:selected.filter(id=>id===option.id).length,`option-${index}-${i}`,option===standard)).join('');
  const title=({bread:'Bread',toasting:'Toasting',omit:'Leave it off'})[group.kind]||group.name;
  const label=standard?standard.name.replace(/^Bread:\s*/i,''):requirementLabel(group);
  const open=group.selection_min&&!count?'open':'';
- return `<details class="option-group ${group.customization?'customization-group':'menu-group'}" data-group="${esc(group.id)}" data-kind="${esc(group.kind||'menu')}" ${open}><summary><span>${esc(title)}<small>${esc(label)}</small></span><strong data-group-count>${count?count+' selected':group.options.length+' choices'}</strong></summary><div class="customization-options">${choices}</div></details>`;
+ return `<details class="option-group ${group.customization?'customization-group':'menu-group'}" data-group="${esc(group.id)}" data-kind="${esc(group.kind||'menu')}" ${open}><summary><span>${esc(title)}<small>${esc(label)}</small></span><strong data-group-count>${count?count+' selected':group.options.length+' choices'}</strong></summary><div class="customization-options${commonPrice?' shared-pricing':''}">${priceNotice}${choices}</div></details>`;
 }
 function openProduct(id,index=null,historyMode='push',usualId=null,sharedLine=null){
  const p=item(id);if(!p)return;activeProduct=p;editIndex=index;editUsualId=usualId;if(index===null&&!usualId){urlItem=id;if(historyMode!=='none')syncDiscoveryURL(historyMode)}
