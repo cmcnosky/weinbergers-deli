@@ -113,6 +113,9 @@
   }
   @media (prefers-reduced-motion:no-preference) {
     :is(header a,.entry-mark,.footer-brand) { --sign-speed: 210ms; }
+    /* Automatic fades are slower than direct hover and focus feedback. */
+    [data-sign-auto] { --sign-speed: 850ms; }
+    [data-sign-auto][data-sign-lit] { --letter-light: 1; --sign-speed: 580ms; }
     :is(header a,.entry-mark,.footer-brand):is(:hover,:focus-visible) { --sign-speed: 150ms; }
   }
 }
