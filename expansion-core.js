@@ -9,7 +9,8 @@
     for(const [key,[min,max,label]]of Object.entries(fields))data[key]=integer(values[key],min,max,label);
     if(![5,10,15,20,30].includes(data.slot_minutes))throw new Error('Choose a supported window length.');
     if(data.min_minutes>data.base_minutes||data.base_minutes>data.max_minutes)throw new Error('The base preparation time must be between the shortest time and longest ASAP wait.');
-    for(const key of ['complexity_weight_enabled','external_workload_visible','ready_email_enabled','ready_sms_enabled','ready_push_enabled','group_ordering_enabled','catering_requests_enabled','insights_collection_enabled'])data[key]=Boolean(values[key]);
+    for(const key of ['complexity_weight_enabled','external_workload_visible','ready_email_enabled','ready_sms_enabled','ready_push_enabled','group_ordering_enabled','catering_requests_enabled','insights_collection_enabled','neon_public_enabled','neon_idle_enabled'])data[key]=Boolean(values[key]);
+    data.neon_start_hour=integer(values.neon_start_hour,0,23,'Sign start hour');data.neon_end_hour=integer(values.neon_end_hour,0,23,'Sign end hour');
     const preserve=values.override_duration==='keep'&&data.manual_delay_minutes===current.manual_delay_minutes&&Date.parse(current.override_expires_at)>now;
     const duration=integer(values.override_duration==='keep'?30:(values.override_duration||30),5,1440,'Override duration');
     data.override_expires_at=data.manual_delay_minutes?(preserve?current.override_expires_at:new Date(now+duration*60000).toISOString()):null;

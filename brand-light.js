@@ -11,6 +11,33 @@
     ':is(header a,.entry-mark,.footer-brand):has(> img:is([src$="/weinbergers-logo-smooth.svg"],[src*="/apps-logo-official-"]))'
   );
 
+  let sign = null;
+  function idleAllowed(){
+    if (!sign) return true;
+    if (sign.enabled === false || sign.idle_enabled === false) return false;
+    const start = sign.start_hour, end = sign.end_hour;
+    if (!Number.isInteger(start) || !Number.isInteger(end) || start === end) return true;
+    const hour = Number(new Intl.DateTimeFormat('en-US', {hourCycle:'h23',hour:'2-digit',timeZone:'America/Chicago'}).format(new Date()));
+    return start < end ? hour >= start && hour < end : hour >= start || hour < end;
+  }
+  const updates = [];
+  window.addEventListener('deli-sign', event => {
+    if (!event.detail) return;
+    sign = event.detail;
+    document.documentElement.toggleAttribute('data-sign-off', sign.enabled === false);
+    updates.forEach(update => update());
+  });
+  // Runtime config is deferred, so read the public settings once it is available.
+  document.addEventListener('DOMContentLoaded', () => {
+    const root = window.WEINBERGERS_RUNTIME?.apiBaseUrl;
+    if (!root || location.hostname.endsWith('github.io')) return;
+    fetch(root.replace(/\/$/, '') + '/config',{cache:'no-store'}).then(r=>r.json()).then(config=>{
+      if (config.features?.neon_public) {
+        window.dispatchEvent(new CustomEvent('deli-sign',{detail:config.features.neon_public}));
+        setInterval(()=>updates.forEach(update => update()), 60000);
+      }
+    }).catch(()=>{});
+  });
   for (const logo of logos) {
     let visible = false;
     let pointing = logo.matches(':hover') && window.matchMedia('(any-hover: hover)').matches;
@@ -24,7 +51,7 @@
     }
 
     function paused() {
-      return !visible || document.hidden || reduced.matches || forced.matches ||
+      return !visible || !idleAllowed() || document.hidden || reduced.matches || forced.matches ||
         pointing || logo.matches(':focus-visible');
     }
 
@@ -42,6 +69,7 @@
       }
     }
 
+    updates.push(update);
     function release() {
       pointing = false;
       update(true);

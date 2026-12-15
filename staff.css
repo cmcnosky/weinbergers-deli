@@ -259,6 +259,17 @@
   font-weight: 900;
 }
 
+.rush-buttons{display:grid;grid-template-columns:1fr repeat(3,max-content);align-items:center;gap:7px;margin-top:14px;padding-top:12px;border-top:3px solid var(--line)}
+.rush-buttons>span{font-size:10px;font-weight:900;letter-spacing:.12em}.rush-buttons button{min-height:36px;padding:7px 10px;font-size:11px}#rush-status{display:block;margin-top:7px;line-height:1.35;color:var(--muted)}
+@media(max-width:520px){.rush-buttons{grid-template-columns:repeat(3,1fr)}.rush-buttons>span{grid-column:1/-1}.rush-buttons button{width:100%}}
+.owner-attention{background:var(--yellow)}
+.owner-attention article{padding:14px 0;border-top:3px solid var(--red)}
+.owner-attention article:first-of-type{margin-top:8px}
+.owner-attention strong{font-size:18px}
+.stock-state{display:flex;gap:14px;margin:18px 0;padding:14px;border:3px solid var(--staff-maroon)}
+.stock-state legend{padding:0 6px;font-weight:900}.stock-state label{display:flex;align-items:center;gap:7px;font-weight:800}.stock-impact,.stock-substitutes{margin:18px 0;border:3px solid var(--staff-maroon);background:#fff}.stock-impact summary,.stock-substitutes summary{padding:13px;font-weight:900;cursor:pointer}.stock-impact ul{columns:2;padding:0 34px 18px}.stock-substitutes>p{padding:0 14px}.stock-substitutes>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:320px;overflow:auto;border-top:2px solid var(--staff-maroon)}.stock-substitutes label{display:grid;grid-template-columns:24px 1fr;gap:2px 7px;padding:10px 12px;border-bottom:1px solid #d3c6bd}.stock-substitutes input{grid-row:span 2}.stock-substitutes small{grid-column:2;color:var(--muted)}
+@media(max-width:520px){.stock-impact ul{columns:1}.stock-substitutes>div{grid-template-columns:1fr}}
+
 .service-status.paused {
   color: var(--staff-maroon);
 }
@@ -1236,3 +1247,10 @@
  .printing-ticket .print-ticket .ticket-pickup { text-wrap: balance; line-height: 1.25; font-size: 12pt }
  .printing-ticket .print-ticket .fine { margin: 5pt 0 }
 }
+
+.rush-buttons[hidden],#rush-status[hidden]{display:none!important}
+.rush-buttons button{min-height:44px;font-size:14px}
+.rush-buttons>span,#rush-status{font-size:13px}
+#ingredient-outage-form .info-line{font-size:1rem;line-height:1.45}
+#ingredient-outage-form .stock-impact ul{max-height:11rem;overflow:auto}
+#ingredient-outage-form .primary{font-size:1rem}

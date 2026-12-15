@@ -119,3 +119,5 @@
     :is(header a,.entry-mark,.footer-brand):is(:hover,:focus-visible) { --sign-speed: 150ms; }
   }
 }
+
+html[data-sign-off] :is(header a,.entry-mark,.footer-brand)::after { --letter-light: 0 !important; }
