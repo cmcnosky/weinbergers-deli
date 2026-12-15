@@ -30,7 +30,7 @@ for slug, (platform, card) in PLATFORMS.items():
     html = html.replace('Gayle’s Super Reuben beside the Weinberger’s Deli sign on Main Street in Grapevine, Texas.', 'The Weinberger’s Deli logo and Jaybird’s Sandwich with the ' + platform + ' app label.')
     for script in ['customer.js', 'offline.js', 'account-menu.js']:
         html = re.sub(re.escape(script) + r'\?v=[\d-]+', script + '?v=20261201-8', html)
-    html = html.replace('customer.js?v=20261201-8', 'customer.js?v=20261214-2')
+    html = html.replace('customer.js?v=20261201-8', 'customer.js?v=20261214-8')
     html = html.replace('</head>', '<link rel="stylesheet" href="apps/ordering-v2.css"/></head>')
     html = html.replace('<script defer="" src="customer.js', '<script defer src="apps/route-v4.js"></script><script defer="" src="customer.js')
     html = html.replace('href="#menu"', 'href="' + url + '#menu"')
