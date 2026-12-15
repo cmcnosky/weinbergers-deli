@@ -836,3 +836,42 @@
     }
   }
 }
+
+/* Keep the original logo at its rendered size inside the maroon frame.
+   Reuse part of the masthead gutter so the frame fits beside the controls. */
+@media screen {
+  body[data-cms-page] :is(.guest-header,.expansion-header,.header,.site-header,.phone-masthead) > a:first-of-type > img {
+    box-sizing: content-box;
+    border: 4px solid var(--rule-ink);
+    border-radius: 6px;
+    padding: 3px 6px;
+    margin: -3px 0 -3px -6px;
+  }
+  body[data-cms-page] .guest-header > .guest-brand {
+    padding-inline-end: 0;
+    border-inline-end: 0;
+  }
+  body[data-cms-page] :is(.guest-header,.expansion-header,.header,.site-header,.phone-masthead) > a:first-of-type:focus-visible {
+    outline-offset: 7px;
+  }
+}
+@media screen {
+  body[data-cms-page] :is(.phone-masthead,.ordering-app .header) > a:first-of-type > img {
+    margin-block: 0;
+  }
+}
+@media screen and (max-width: 850px) {
+  body[data-cms-page] :is(.guest-header,.expansion-header) > a:first-of-type > img { margin-block: 0; }
+  .menu-page .header { row-gap: 9px; }
+}
+@media screen and (max-width: 420px) {
+  body.menu-page .header { padding-inline: 9px !important; }
+  .menu-page .header .bag-pill > [aria-hidden] { display: none; }
+  .menu-page .header .bag-pill { padding-inline: 5px; }
+  .menu-page .header > .account-menu .account-menu__toggle { padding-inline: 5px; }
+  body[data-cms-page] :is(.header,.phone-masthead) > a:first-of-type > img {
+    margin-left: -3px;
+    padding-inline: 4px;
+  }
+  body.phone-page .phone-masthead nav a { padding-inline: 4px; }
+}
