@@ -62,34 +62,57 @@
     content: "";
     position: absolute;
     pointer-events: none;
-    left: var(--sign-left,0px);
-    top: var(--sign-trim,0px);
-    height: calc(100% - 2 * var(--sign-trim,0px));
-    width: auto;
+    /* Keep the original artwork under a single fading layer. The SVG has
+       12.5% extra on each side to light the padding without stretching the
+       lettering. If it cannot load, the original logo stays visible. */
+    --pad-x: var(--sign-pad-x, 4px);
+    --pad-y: var(--sign-pad-y, 3px);
+    box-sizing: content-box;
+    left: var(--sign-left, 0px);
+    top: var(--sign-trim, 0px);
+    height: calc(100% - 2 * var(--sign-trim, 0px));
+    width: fit-content; /* Avoid WebKit counting the side padding twice. */
     aspect-ratio: 2048/1127;
+    padding: var(--pad-y) var(--pad-x);
+    margin: calc(-1 * var(--pad-y)) calc(-1 * var(--pad-x));
+    border-radius: var(--sign-corner, 5px);
+    box-shadow: 0 0 0 1px #67162a;
     z-index: 1;
-    background: url("assets/lettering-light-v2.svg") no-repeat center / contain;
-    opacity: var(--letter-light,0);
-    transition: opacity var(--sign-speed,140ms) ease-out;
+    background: url("assets/lettering-light-v3.svg") center / 125% 125% no-repeat content-box padding-box;
+    opacity: var(--letter-light, 0);
+    transition: opacity var(--sign-speed, 0s) ease-out;
   }
   body[data-cms-page] :is(.guest-header,.header,.expansion-header,.site-header,.phone-masthead) > a:first-of-type {
-    --sign-left: 4px; --sign-trim: 4px;
+    --sign-left: 4px;
+    --sign-trim: 4px;
+    --sign-pad-x: 6px;
+    --sign-corner: 2px;
   }
   body[data-cms-page] :is(.phone-masthead,.ordering-app .header) > a:first-of-type { --sign-trim: 7px; }
-  .guest-footer .footer-brand { --sign-left: 9px; --sign-trim: 5px; }
+  .guest-footer .footer-brand {
+    --sign-left: 9px;
+    --sign-trim: 5px;
+    --sign-pad-x: 9px;
+    --sign-pad-y: 5px;
+    --sign-corner: 3px;
+  }
   .login-page .login-header > a { --sign-left: 50%; }
-  .login-page .login-header > a::after { transform: translateX(-50%); }
-  :is(header a,.footer-brand):focus-visible { --letter-light: 1; }
+  .login-page .login-header > a::after { margin-inline: 0; transform: translateX(-50%); }
   @media (max-width:850px) {
     body[data-cms-page] :is(.guest-header,.expansion-header) > a:first-of-type { --sign-trim: 7px; }
   }
   @media (max-width:420px) {
-    body[data-cms-page] :is(.phone-masthead,.header) > a:first-of-type { --sign-left: 5px; }
+    body[data-cms-page] :is(.phone-masthead,.header) > a:first-of-type {
+      --sign-left: 5px;
+      --sign-pad-x: 4px;
+    }
   }
+  :is(header a,.footer-brand):focus-visible { --letter-light: 1; }
   @media (any-hover:hover) {
     :is(header a,.entry-mark,.footer-brand):hover { --letter-light: 1; }
   }
-  @media (prefers-reduced-motion:reduce) {
-    :is(header a,.entry-mark,.footer-brand) { --sign-speed: 0s; }
+  @media (prefers-reduced-motion:no-preference) {
+    :is(header a,.entry-mark,.footer-brand) { --sign-speed: 210ms; }
+    :is(header a,.entry-mark,.footer-brand):is(:hover,:focus-visible) { --sign-speed: 150ms; }
   }
 }
