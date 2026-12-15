@@ -71,8 +71,8 @@
       "seo": {
         "title": "Weinberger’s Deli — Chicago deli. Grapevine, Texas.",
         "description": "Italian beef, Reubens and Chicago dogs on Main Street in Grapevine. Find a house sandwich, change the toppings or build your own.",
-        "image": "https://cmcnosky.github.io/weinbergers-deli/assets/weinbergers-storefront-reuben-v60.jpg",
-        "image_alt": "The Weinberger’s sign on the brick storefront in Grapevine and Gayle’s Super Reuben on deli paper, side by side."
+        "image": "https://cmcnosky.github.io/weinbergers-deli/assets/weinbergers-main-street-reuben-v61.jpg",
+        "image_alt": "Gayle’s Super Reuben beside the Weinberger’s Deli sign on Main Street in Grapevine, Texas."
       },
       "sections": [
         {
@@ -1114,8 +1114,8 @@
       "seo": {
         "title": "Our story, awards & film | Weinberger’s Deli",
         "description": "Chicago roots since 1952. Weinberger’s Deli awards, Texas recognition, and the original deli film.",
-        "image": "https://cmcnosky.github.io/weinbergers-deli/assets/weinbergers-storefront-reuben-v60.jpg",
-        "image_alt": "The Weinberger’s sign on the brick storefront in Grapevine and Gayle’s Super Reuben on deli paper, side by side."
+        "image": "https://cmcnosky.github.io/weinbergers-deli/assets/weinbergers-main-street-reuben-v61.jpg",
+        "image_alt": "Gayle’s Super Reuben beside the Weinberger’s Deli sign on Main Street in Grapevine, Texas."
       },
       "sections": [
         {
@@ -1818,8 +1818,8 @@
       "seo": {
         "title": "Visit the deli | Weinberger’s Deli",
         "description": "Directions, contact, current hours, group orders and practical information for Weinberger’s Deli at 601 S Main Street in Grapevine.",
-        "image": "https://cmcnosky.github.io/weinbergers-deli/assets/weinbergers-storefront-reuben-v60.jpg",
-        "image_alt": "The Weinberger’s sign on the brick storefront in Grapevine and Gayle’s Super Reuben on deli paper, side by side."
+        "image": "https://cmcnosky.github.io/weinbergers-deli/assets/weinbergers-main-street-reuben-v61.jpg",
+        "image_alt": "Gayle’s Super Reuben beside the Weinberger’s Deli sign on Main Street in Grapevine, Texas."
       },
       "sections": [
         {
@@ -2367,8 +2367,8 @@
       "seo": {
         "title": "The menu | Weinberger’s Deli",
         "description": "Weinberger’s Deli in Grapevine, Texas. Italian beef, Chicago dogs, Reubens, and a full deli menu. Find your sandwich and make it yours.",
-        "image": "https://cmcnosky.github.io/weinbergers-deli/assets/weinbergers-storefront-reuben-v60.jpg",
-        "image_alt": "The Weinberger’s sign on the brick storefront in Grapevine and Gayle’s Super Reuben on deli paper, side by side."
+        "image": "https://cmcnosky.github.io/weinbergers-deli/assets/weinbergers-main-street-reuben-v61.jpg",
+        "image_alt": "Gayle’s Super Reuben beside the Weinberger’s Deli sign on Main Street in Grapevine, Texas."
       },
       "sections": [
         {
@@ -2435,21 +2435,21 @@
         },
         {
           "id": "menu-back",
-          "title": "← Back to the deli",
+          "title": "← Home",
           "visible": true,
           "layout": "default",
           "fields": [
             {
               "id": "menu-menu-back-1",
-              "label": "Link · ← Back to the deli",
+              "label": "Link · ← Home",
               "type": "link",
               "value": "index.html"
             },
             {
               "id": "menu-menu-back-2",
-              "label": "← Back to the deli",
+              "label": "← Home",
               "type": "text",
-              "value": "← Back to the deli"
+              "value": "← Home"
             }
           ]
         },
@@ -2507,9 +2507,9 @@
           "fields": [
             {
               "id": "menu-menu-1",
-              "label": "Input hint · Search a sandwich or ingredient",
+              "label": "Input hint · Search menu",
               "type": "text",
-              "value": "Search a sandwich or ingredient"
+              "value": "Search menu"
             },
             {
               "id": "menu-menu-2",
@@ -2591,9 +2591,9 @@
             },
             {
               "id": "menu-menu-15",
-              "label": "Input hint · e.g. pastrami, Swiss",
+              "label": "Input hint · e.g. turkey",
               "type": "text",
-              "value": "e.g. pastrami, Swiss"
+              "value": "e.g. turkey"
             },
             {
               "id": "menu-menu-16",
@@ -2877,8 +2877,8 @@
       "seo": {
         "title": "Weinberger’s Deli — Chicago deli. Grapevine, Texas.",
         "description": "Weinberger’s Deli in Grapevine, Texas. Italian beef, Chicago dogs, Reubens, and a full deli menu. Find your sandwich and make it yours.",
-        "image": "https://cmcnosky.github.io/weinbergers-deli/assets/weinbergers-storefront-reuben-v60.jpg",
-        "image_alt": "The Weinberger’s sign on the brick storefront in Grapevine and Gayle’s Super Reuben on deli paper, side by side."
+        "image": "https://cmcnosky.github.io/weinbergers-deli/assets/weinbergers-main-street-reuben-v61.jpg",
+        "image_alt": "Gayle’s Super Reuben beside the Weinberger’s Deli sign on Main Street in Grapevine, Texas."
       },
       "sections": [
         {
@@ -3106,9 +3106,9 @@
           "fields": [
             {
               "id": "mobile-menu-1",
-              "label": "Input hint · Search a sandwich or ingredient",
+              "label": "Input hint · Search menu",
               "type": "text",
-              "value": "Search a sandwich or ingredient"
+              "value": "Search menu"
             },
             {
               "id": "mobile-menu-2",
@@ -3172,9 +3172,9 @@
             },
             {
               "id": "mobile-menu-12",
-              "label": "Input hint · e.g. pastrami, Swiss",
+              "label": "Input hint · e.g. turkey",
               "type": "text",
-              "value": "e.g. pastrami, Swiss"
+              "value": "e.g. turkey"
             },
             {
               "id": "mobile-menu-13",
@@ -3458,8 +3458,8 @@
       "seo": {
         "title": "Group lunch | Weinberger’s Deli",
         "description": "Build one Weinberger’s group lunch without one person transcribing everyone’s sandwich.",
-        "image": "https://cmcnosky.github.io/weinbergers-deli/assets/weinbergers-storefront-reuben-v60.jpg",
-        "image_alt": "The Weinberger’s sign on the brick storefront in Grapevine and Gayle’s Super Reuben on deli paper, side by side."
+        "image": "https://cmcnosky.github.io/weinbergers-deli/assets/weinbergers-main-street-reuben-v61.jpg",
+        "image_alt": "Gayle’s Super Reuben beside the Weinberger’s Deli sign on Main Street in Grapevine, Texas."
       },
       "sections": [
         {
@@ -3694,8 +3694,8 @@
       "seo": {
         "title": "Catering | Weinberger’s Deli",
         "description": "Tell Weinberger’s Deli what your group needs. The deli reviews the event, menu, timing, and price before asking for payment.",
-        "image": "https://cmcnosky.github.io/weinbergers-deli/assets/weinbergers-storefront-reuben-v60.jpg",
-        "image_alt": "The Weinberger’s sign on the brick storefront in Grapevine and Gayle’s Super Reuben on deli paper, side by side."
+        "image": "https://cmcnosky.github.io/weinbergers-deli/assets/weinbergers-main-street-reuben-v61.jpg",
+        "image_alt": "Gayle’s Super Reuben beside the Weinberger’s Deli sign on Main Street in Grapevine, Texas."
       },
       "sections": [
         {
@@ -3984,8 +3984,8 @@
       "seo": {
         "title": "Weinberger’s Deli — iPhone",
         "description": "The Weinberger’s Deli iPhone ordering experience for the full menu, sandwich customization, comparison, favorites, and pickup status.",
-        "image": "https://cmcnosky.github.io/weinbergers-deli/assets/weinbergers-iphone-ordering-mark-cuban-20261120-r3.png",
-        "image_alt": "Weinberger’s Deli iPhone ordering with the Mark Cuban sandwich shown in the mobile menu."
+        "image": "https://cmcnosky.github.io/weinbergers-deli/assets/weinbergers-iphone-jaybird-v61.jpg",
+        "image_alt": "The Weinberger’s Deli logo and Jaybird’s Sandwich with the iPhone app label."
       },
       "sections": [
         {
@@ -4115,8 +4115,8 @@
       "seo": {
         "title": "Weinberger’s Deli — Android",
         "description": "The Weinberger’s Deli Android ordering experience for the full menu, sandwich customization, comparison, favorites, and pickup status.",
-        "image": "https://cmcnosky.github.io/weinbergers-deli/assets/weinbergers-gayles-reuben-corrected-20261120-r4.png",
-        "image_alt": "Gayle’s Super Reuben fills the frame behind the Weinberger’s Deli logo and Grapevine address."
+        "image": "https://cmcnosky.github.io/weinbergers-deli/assets/weinbergers-android-jaybird-v61.jpg",
+        "image_alt": "The Weinberger’s Deli logo and Jaybird’s Sandwich with the Android app label."
       },
       "sections": [
         {
@@ -4246,8 +4246,8 @@
       "seo": {
         "title": "Full Menu — Weinberger’s Deli",
         "description": "A readable and printable Weinberger’s Deli menu with item descriptions and starting prices.",
-        "image": "",
-        "image_alt": ""
+        "image": "https://cmcnosky.github.io/weinbergers-deli/assets/weinbergers-main-street-reuben-v61.jpg",
+        "image_alt": "Gayle’s Super Reuben beside the Weinberger’s Deli sign on Main Street in Grapevine, Texas."
       },
       "sections": [
         {

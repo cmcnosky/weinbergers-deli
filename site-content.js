@@ -34,11 +34,21 @@
   const bound=new Set();
   for(const el of [element,...element.querySelectorAll('[data-cms-field],[data-cms-text-nodes],[data-cms-image],[data-cms-link],[data-cms-placeholder]')]){
    for(const key of ['cmsField','cmsImage','cmsLink','cmsPlaceholder'])if(el.dataset[key])bound.add(el.dataset[key]);
-   let f=data.get(el.dataset.cmsField);if(el.dataset.cmsField){el.toggleAttribute('data-cms-removed',!f);if(f)writeText(el,el.hasAttribute('data-short-bag-label')&&f.value==='YOUR ORDER'?'Bag':f.value);}
+   let f=data.get(el.dataset.cmsField);if(el.dataset.cmsField){el.toggleAttribute('data-cms-removed',!f);if(f){
+    let copy=f.value;
+    if(el.hasAttribute('data-short-bag-label') && copy==='YOUR ORDER')copy='Bag';
+    if(f.id==='menu-menu-back-2' && copy==='← Back to the deli')copy='← Home';
+    writeText(el,copy);
+   }}
    if(el.dataset.cmsTextNodes){try{for(const[index,id]of JSON.parse(el.dataset.cmsTextNodes)){bound.add(id);f=data.get(id);const node=el.childNodes[index];if(node?.nodeType===3&&clean(node.textContent)!==clean(f?.value)){const before=node.textContent;node.textContent=f?( /^\s/.test(before)?' ':'')+f.value+(/\s$/.test(before)?' ':''):'';}}}catch{}}
    f=data.get(el.dataset.cmsImage);if(el.dataset.cmsImage&&el.tagName==='IMG'){el.toggleAttribute('data-cms-removed',!f);if(f)setImage(el,f);}
    f=data.get(el.dataset.cmsLink);if(el.dataset.cmsLink&&el.tagName==='A'){const value=f?url(f.value):'';if(value)el.href=el.dataset.phoneEntry&&value===new URL('mobile.html',base).href?new URL(el.dataset.phoneEntry,base).href:value;else el.removeAttribute('href');}
-   f=data.get(el.dataset.cmsPlaceholder);if(el.dataset.cmsPlaceholder)el.setAttribute('placeholder',f?.value||'');
+   f=data.get(el.dataset.cmsPlaceholder);if(el.dataset.cmsPlaceholder){
+    let hint=f?.value||'';
+    if(el.id==='search' && hint==='Search a sandwich or ingredient')hint='Search menu';
+    if(el.id==='include-ingredients' && hint==='e.g. pastrami, Swiss')hint='e.g. turkey';
+    el.setAttribute('placeholder',hint);
+   }
   }
   const added=section.fields.filter(f=>!bound.has(f.id));if(added.length){const block=genericSection({id:section.id+'-extras',title:'',fields:added});block.removeAttribute('data-cms-section');block.removeAttribute('data-cms-generated');block.setAttribute('data-cms-added-fields','true');block.querySelector('h2')?.remove();element.append(block);}
  }
@@ -55,6 +65,23 @@
   const film=core.videoID(site.video_url);if(film){document.querySelectorAll('[data-deli-film]').forEach(el=>el.dataset.cmsVideoId=film);document.querySelectorAll('a[href*="youtube.com/watch"]').forEach(el=>el.href='https://www.youtube.com/watch?v='+film);document.querySelectorAll('.film-launch img').forEach(el=>{if(!el.dataset.cmsFilmOriginal)el.dataset.cmsFilmOriginal=el.getAttribute('src');el.src=film==='PW00HmRJZfg'?el.dataset.cmsFilmOriginal:'https://img.youtube.com/vi/'+film+'/hqdefault.jpg';});}
   previousContact={...contactDefaults,...site};
  }
+ // A saved CMS revision can still carry the former default artwork.
+ // Match only the previous defaults on their own routes. Custom images win.
+ const previousCards={
+  iphone:'weinbergers-iphone-ordering-mark-cuban-20261120-r3.png',
+  android:'weinbergers-gayles-reuben-corrected-20261120-r4.png',
+  website:'weinbergers-storefront-reuben-v60.jpg'
+ };
+ const pageCard={image:document.querySelector('meta[property="og:image"]')?.content,
+  image_alt:document.querySelector('meta[property="og:image:alt"]')?.content};
+ function shareMetadata(page){
+  const seo=page?.seo;
+  const previous=previousCards[page?.id]||previousCards.website;
+  if(pageCard.image && seo?.image==='https://cmcnosky.github.io/weinbergers-deli/assets/'+previous){
+   return {...seo,...pageCard};
+  }
+  return seo;
+ }
  function apply(content){
   if(!core.validate(content))return false;current=content;
   const style=document.documentElement.style;for(const[k,v]of Object.entries(core.themeVars(content.theme)))style.setProperty(k,v);
@@ -62,7 +89,7 @@
   const scale=Number(content.theme.font_scale);style.setProperty('--cms-font-scale',String(scale>=.8&&scale<=1.5?scale:1));
   const spacing=Number(content.theme.spacing);style.setProperty('--cms-spacing',String(spacing>=.75&&spacing<=2?spacing:1));
   const page=content.pages.find(p=>p.id===document.body.dataset.cmsPage);
-  if(page){const seo=content.pages.find(p=>p.id===document.body.dataset.platform)?.seo||page.seo;document.title=seo?.title||document.title;for(const q of ['meta[name="description"]','meta[property="og:description"]','meta[name="twitter:description"]']){const m=document.querySelector(q);if(m&&seo)m.content=seo.description;}for(const q of ['meta[property="og:title"]','meta[name="twitter:title"]']){const m=document.querySelector(q);if(m&&seo)m.content=seo.title;}
+  if(page){const seo=shareMetadata(content.pages.find(p=>p.id===document.body.dataset.platform)||page);document.title=seo?.title||document.title;for(const q of ['meta[name="description"]','meta[property="og:description"]','meta[name="twitter:description"]']){const m=document.querySelector(q);if(m&&seo)m.content=seo.description;}for(const q of ['meta[property="og:title"]','meta[name="twitter:title"]']){const m=document.querySelector(q);if(m&&seo)m.content=seo.title;}
    if(seo?.image){const shareImage=url(seo.image,true);if(shareImage)for(const q of ['meta[property="og:image"]','meta[property="og:image:secure_url"]','meta[name="twitter:image"]']){const m=document.querySelector(q);if(m)m.content=shareImage;}for(const q of ['meta[property="og:image:alt"]','meta[name="twitter:image:alt"]']){const m=document.querySelector(q);if(m)m.content=seo.image_alt||'';}}
    const container=document.querySelector('[data-cms-container]');const existing=new Map([...document.querySelectorAll('[data-cms-section]')].map(el=>[el.dataset.cmsSection,el]));
    const ordered=[];

@@ -2,3 +2,27 @@
 .phone-display.native-guide .phone-cover-photo{display:none}
 .phone-display.native-guide .interactive-ordering{display:block;width:min(100%,410px);height:clamp(395px,72svh,730px);margin:0 auto;border:3px solid var(--red);border-radius:5px;background:var(--paper)}
 .phone-display.native-guide .interactive-caption{font:700 1rem/1.35 var(--sans);text-align:center;margin:.4rem auto .5rem;color:var(--red)}
+
+/* Give each launch destination a complete tap target, even on a narrow phone. */
+@media screen {
+  body.phone-page .phone-editorial > a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: min(100%, 26rem);
+    min-height: 46px;
+    padding: 8px 12px;
+    border: 2px solid #67162a;
+    border-radius: 5px;
+    font: 700 1rem/1.3 var(--sans);
+    margin: 0;
+    text-align: center;
+    text-wrap: balance;
+  }
+  body.phone-page .phone-editorial > a:not(.primary) {
+    color: #67162a;
+    background: #fff9eb;
+    margin-top: 8px;
+  }
+  body.phone-page .phone-editorial > a:not(.primary):hover { background: #ffedb2; }
+}

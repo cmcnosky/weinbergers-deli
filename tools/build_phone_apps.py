@@ -5,8 +5,8 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = "https://cmcnosky.github.io/weinbergers-deli/"
 PLATFORMS = {
-    "iphone": ("iPhone", "weinbergers-iphone-ordering-mark-cuban-20261120-r3.png"),
-    "android": ("Android", "weinbergers-gayles-reuben-corrected-20261120-r4.png"),
+    "iphone": ("iPhone", "weinbergers-iphone-jaybird-v61.jpg"),
+    "android": ("Android", "weinbergers-android-jaybird-v61.jpg"),
 }
 for slug, (platform, card) in PLATFORMS.items():
     filename = "menu.html" if slug == "iphone" else "index.html"
@@ -26,9 +26,9 @@ for slug, (platform, card) in PLATFORMS.items():
     html = html.replace('class="embedded" data-cms-page', f'class="embedded ordering-app" data-platform="{slug}" data-cms-page')
     html = html.replace(PUBLIC + 'mobile.html', url)
     html = html.replace('Weinberger’s Deli — Chicago deli. Grapevine, Texas.', f'Weinberger’s Deli · {platform} menu')
-    html = html.replace('weinbergers-storefront-reuben-v60.jpg', card).replace('image/jpeg', 'image/png')
-    html = html.replace('The Weinberger’s sign on the brick storefront in Grapevine and Gayle’s Super Reuben on deli paper, side by side.', 'Weinberger’s Deli sandwich menu for ' + platform + '.')
-    for script in ['customer.js', 'site-content.js', 'offline.js', 'account-menu.js']:
+    html = html.replace('weinbergers-main-street-reuben-v61.jpg', card)
+    html = html.replace('Gayle’s Super Reuben beside the Weinberger’s Deli sign on Main Street in Grapevine, Texas.', 'The Weinberger’s Deli logo and Jaybird’s Sandwich with the ' + platform + ' app label.')
+    for script in ['customer.js', 'offline.js', 'account-menu.js']:
         html = re.sub(re.escape(script) + r'\?v=[\d-]+', script + '?v=20261201-8', html)
     html = html.replace('customer.js?v=20261201-8', 'customer.js?v=20261214-2')
     html = html.replace('</head>', '<link rel="stylesheet" href="apps/ordering-v2.css"/></head>')
@@ -42,6 +42,9 @@ for slug, (platform, card) in PLATFORMS.items():
     html = re.sub(r'<button data-action="compare"><span aria-hidden="true">⇄</span>Compare .*?</button>', '', html)
     html = html.replace('APP_LOGO_SRCSET', ', '.join(f'assets/apps-logo-official-{w}.png {w}w' for w in (256,512,1024)))
     html = html.replace('</head>', '<link rel="stylesheet" href="apps/phone-drag-scroll-v1.css"/><script defer src="apps/phone-drag-scroll-v1.js"></script></head>')
-    if slug == "iphone":
-        html = html.replace("apps/route-v3.js", "apps/route-v4.js")
+    if slug == "android":
+        html = html.replace("apps/route-v4.js", "apps/route-v3.js")
+    # Both late styles must win over the platform rules, in the same order.
+    final_css = re.search(r'(<link[^>]*href="lunch\.css[^"]*"[^>]*><link[^>]*href="sections\.css[^"]*"[^>]*>\s*)', html)[0]
+    html = html.replace(final_css, '').replace('</head>', final_css + '</head>')
     (ROOT / 'apps' / slug / filename).write_text(html)

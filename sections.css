@@ -197,3 +197,642 @@
 @media screen and (max-width: 600px) {
   body:is(.menu-page,.embedded) .menu-directory { padding-right: 0; }
 }
+
+/* Share the first row between ordering and the featured photograph.
+   The quick links keep their original position in the reading order. */
+@media screen {
+  .home-counter-page .counter-hero > .guest-quick-order {
+    margin: 0;
+    width: 100%;
+    min-width: 0;
+    align-self: center;
+    padding: 5px;
+    gap: 6px;
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+    border: var(--card-edge);
+  }
+  .home-counter-page .counter-hero:is(:not([data-cms-layout]),[data-cms-layout="default"]) {
+    grid-template-areas: "order photo" "copy photo" "tools tools";
+    grid-template-rows: auto auto auto;
+    column-gap: clamp(18px, 2.6vw, 40px);
+    row-gap: calc(clamp(10px, 1vw, 16px) * var(--cms-spacing,1));
+    padding-top: calc(clamp(12px, 1.4vw, 22px) * var(--cms-spacing,1));
+  }
+  .home-counter-page .counter-hero:is(:not([data-cms-layout]),[data-cms-layout="default"]) > .guest-quick-order { grid-area: order; }
+  .home-counter-page .counter-hero:is(:not([data-cms-layout]),[data-cms-layout="default"]) > .hero-copy { padding: 0; }
+  .home-counter-page .counter-hero .hero-copy > .guest-kicker { margin-bottom: 5px; }
+  .home-counter-page .counter-hero .hero-copy .hero-deck { margin-top: 8px; max-width: 46ch; line-height: 1.4; }
+  .home-counter-page .counter-hero .hero-copy .guest-actions { margin-top: 10px; }
+  .home-counter-page .counter-hero-tools { padding-block: 4px; }
+  .home-counter-page .counter-hero-tools .counter-store figcaption { gap: 0; }
+  .home-counter-page .counter-hero-tools .counter-store figcaption a { min-height: 44px; align-items: center; }
+  .home-counter-page main > .deli-counter-notes {
+    margin-block: calc(12px * var(--cms-spacing,1));
+    gap: 10px;
+  }
+  .home-counter-page .deli-counter-notes > section { padding: 12px 16px; gap: 0; }
+  .home-counter-page .deli-counter-notes > .rewards-note {
+    grid-template-columns: 1fr;
+    align-content: center;
+    gap: 8px;
+  }
+  .home-counter-page .deli-counter-notes .rewards-join { justify-self: start; }
+  .home-counter-page .deli-counter-notes p { margin-top: 5px; line-height: 1.4; }
+  .home-counter-page main > .guest-section:not(.guest-last-stop) { padding-block: 10px 8px; }
+  .home-counter-page .guest-section .guest-section-head { margin-bottom: 8px; padding: 0; }
+  .home-counter-page .guest-section > .counter-index { margin-top: 10px; }
+  .home-counter-page .guest-section .signature-grid article .counter-item p:not(.guest-kicker) { margin-block: 2px 4px; }
+  .home-counter-page main > :is(.deli-film,.guest-story,.guest-last-stop.has-storefront) {
+    padding-block: calc(clamp(16px, 1.75vw, 28px) * var(--cms-spacing,1));
+    row-gap: 6px;
+  }
+  .home-counter-page main > .guest-last-stop.has-storefront .guest-actions { margin-top: 4px; }
+  .guest-footer[data-deli-footer] { padding-block: 18px 6px; row-gap: 12px; }
+  .guest-footer[data-deli-footer] .deli-footer-credit { padding-top: 2px; }
+  .guest-footer[data-deli-footer] .deli-footer-contact p { margin-top: 6px; }
+  footer[data-deli-compact] { padding-block: 6px; }
+}
+@media screen and (min-width: 821px) {
+  .home-counter-page main > .deli-counter-notes { grid-template-columns: minmax(0,1.95fr) minmax(258px,1fr); }
+}
+@media screen and (min-width: 801px) {
+  .home-counter-page main > .guest-last-stop.has-storefront {
+    grid-template-columns: minmax(0,1fr) minmax(0,.82fr);
+    column-gap: 3vw;
+  }
+  .home-counter-page .guest-last-stop.has-storefront .home-storefront img { aspect-ratio: 1.82; object-fit: cover; object-position: 50% 53%; }
+}
+@media screen and (min-width: 441px) and (max-width: 820px) {
+  .home-counter-page .deli-counter-notes > .rewards-note { grid-template-columns: minmax(0,1fr) auto; }
+}
+@media screen and (max-width: 680px) {
+  .home-counter-page .counter-hero:is(:not([data-cms-layout]),[data-cms-layout="default"]) {
+    grid-template-areas: "order" "photo" "copy" "tools";
+    grid-template-rows: repeat(4,auto);
+    row-gap: calc(10px * var(--cms-spacing,1));
+    padding-top: 8px;
+  }
+  .home-counter-page .counter-hero-tools { padding-block: 5px 0; }
+  .home-counter-page .counter-hero-tools .counter-store { padding-bottom: 5px; }
+  .home-counter-page .guest-section .signature-grid article { padding-block: 8px 4px; }
+  .home-counter-page .guest-section .signature-grid article .counter-item h3 { margin-block: 2px; }
+  .home-counter-page .deli-counter-notes > section { padding: 10px 12px; }
+  .home-counter-page .deli-counter-notes .rewards-join { justify-self: stretch; }
+  .guest-footer[data-deli-footer] { row-gap: 8px; padding-top: 12px; }
+  .guest-footer[data-deli-footer] .deli-footer-links { row-gap: 6px; }
+  .guest-footer[data-deli-footer] .deli-footer-contact { padding-bottom: 2px; }
+}
+
+/* Compact ordering layout */
+@media screen {
+  /* Keep the page hierarchy, while reducing repeated vertical padding. */
+  body.menu-page .menu-section {
+    padding-top: 12px;
+  }
+  body.menu-page .section-heading {
+    gap: clamp(12px, 2vw, 28px);
+    padding-bottom: 8px;
+  }
+  body.menu-page .section-heading .eyebrow {
+    margin-bottom: 1px;
+  }
+  body.menu-page .menu-intro {
+    margin-top: 4px;
+  }
+  body.menu-page .deli-order-options.deli-order-options-featured {
+    margin-block: 6px 8px;
+    padding-block: 7px;
+  }
+  body.menu-page .menu-tools {
+    margin-top: 7px;
+  }
+  body.menu-page .shop-layout {
+    padding-top: 8px;
+  }
+
+  /* The phone ordering shells put the title and search in one useful row. */
+  body.ordering-app .header {
+    min-height: 74px;
+    padding-block: 4px;
+  }
+  body.ordering-app .header a.brand img {
+    width: 156px !important;
+  }
+  body.ordering-app #menu {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 7px 8px;
+    padding-block: 9px 20px;
+  }
+  body.ordering-app .section-heading {
+    display: grid !important;
+    grid-column: 1 / -1;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 8px 12px;
+  }
+  body.ordering-app #section-title {
+    font-size: clamp(27px, 7vw, 34px);
+    white-space: nowrap;
+  }
+  body.ordering-app .section-heading .search {
+    width: 100%;
+    min-height: 44px;
+    height: 44px;
+    margin: 0;
+  }
+  body.ordering-app .app-builder,
+  body.ordering-app .menu-tools {
+    min-width: 0;
+    margin: 0;
+  }
+  body.ordering-app .app-builder,
+  body.ordering-app .menu-tools-summary {
+    min-height: 44px;
+  }
+  body.ordering-app .menu-tools[open] {
+    grid-column: 1 / -1;
+  }
+  body.ordering-app .ordering-alert,
+  body.ordering-app .shop-layout {
+    grid-column: 1 / -1;
+  }
+  body.ordering-app .shop-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0 8px;
+    padding-top: 0;
+  }
+  body.ordering-app .menu-directory {
+    grid-column: 1;
+  }
+  body.ordering-app .menu-column {
+    display: contents;
+  }
+  body.ordering-app .results-line {
+    grid-column: 2;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0;
+  }
+  body.ordering-app .results-line > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  body.ordering-app .sort-control {
+    gap: 4px;
+  }
+  body.ordering-app .sort-control select {
+    max-width: 118px;
+    padding-inline: 7px 22px;
+  }
+  body.ordering-app .active-filters,
+  body.ordering-app .products {
+    grid-column: 1 / -1;
+  }
+  body.ordering-app .products {
+    padding-top: 2px;
+  }
+}
+
+@media screen and (min-width: 1240px) {
+  /* On wide screens all discovery controls fit on one line. */
+  body.menu-page .menu-tools-body {
+    grid-template-columns: minmax(720px, 2fr) minmax(170px, .45fr) minmax(170px, .45fr);
+    align-items: center;
+    gap: 8px;
+    padding-block: 7px;
+  }
+  body.menu-page .menu-tools .quick-ingredients,
+  body.menu-page .menu-tools-body > details {
+    grid-column: auto;
+  }
+  body.menu-page .menu-tools-body > details[open] {
+    grid-column: 1 / -1;
+  }
+  body.menu-page .menu-tools-body > details > summary {
+    min-height: 44px;
+    padding-block: 6px;
+  }
+}
+
+@media screen and (min-width: 601px) and (max-width: 959px) {
+  body.menu-page .menu-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    font-size: 15px;
+  }
+  body.menu-page .menu-tools .quick-ingredients {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+  }
+  body.menu-page .menu-tools .quick-ingredients > span,
+  body.menu-page .menu-tools .quick-ingredients > button {
+    flex: 0 0 auto;
+  }
+  body.menu-page .menu-tools .quick-ingredients > button {
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+}
+
+@media screen and (min-width: 601px) and (max-width: 700px) {
+  body.menu-page .menu-tools .quick-ingredients {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+}
+
+@media screen and (max-width: 600px) {
+  body.menu-page .menu-section {
+    padding-top: 7px;
+  }
+  body.menu-page .section-heading {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 8px 12px;
+    padding-bottom: 5px;
+  }
+  body.menu-page .section-heading .eyebrow {
+    display: none;
+  }
+  body.menu-page .section-heading .menu-title {
+    font-size: clamp(27px, 8vw, 34px);
+    white-space: nowrap;
+  }
+  body.menu-page .section-heading .search {
+    width: 100%;
+    min-height: 44px;
+    margin: 0;
+  }
+  body.menu-page .menu-intro {
+    margin-block: 3px 2px;
+    font-size: 14px;
+  }
+  body.menu-page .menu-tools {
+    margin-top: 5px;
+  }
+  body.menu-page .menu-tools-summary {
+    min-height: 44px;
+    padding-block: 5px;
+  }
+  body.menu-page .menu-tools-body {
+    padding: 5px;
+  }
+  body.menu-page .shop-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0 7px;
+    padding-top: 5px;
+  }
+  body.menu-page .menu-directory {
+    grid-column: 1;
+  }
+  body.menu-page .menu-column {
+    display: contents;
+  }
+  body.menu-page .results-line {
+    grid-column: 2;
+    min-width: 0;
+    padding: 0;
+  }
+  body.menu-page .results-line > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  body.menu-page .sort-control {
+    gap: 3px;
+  }
+  body.menu-page .sort-control select {
+    max-width: 116px;
+    padding-inline: 6px 20px;
+  }
+  body.menu-page .active-filters,
+  body.menu-page .products {
+    grid-column: 1 / -1;
+  }
+  body.menu-page .products {
+    padding-top: 2px;
+  }
+}
+
+@media screen and (max-width: 360px) {
+  body.ordering-app .header a.brand img {
+    width: 138px !important;
+  }
+  body.ordering-app #menu {
+    padding-inline: 10px;
+  }
+  body.ordering-app #section-title,
+  body.menu-page .section-heading .menu-title {
+    font-size: 27px;
+  }
+  body:is(.ordering-app,.menu-page) .sort-control {
+    font-size: 0;
+  }
+}
+
+@media screen {
+  body.menu-page .deli-order-options.deli-order-options-featured {
+    grid-template-columns: minmax(190px,1fr) auto minmax(0,auto);
+    gap: 6px;
+  }
+  .deli-order-options-featured :is(.order-direct,.delivery-toggle) {
+    min-height: 44px;
+    justify-content: center;
+    border: 1px solid var(--rule-ink);
+    border-radius: 5px;
+    background: var(--rule-ink);
+    color: #fff9ea;
+    padding: 5px 9px;
+    font: 750 14px/1.18 var(--sans);
+    text-decoration: none;
+    text-align: center;
+  }
+  .deli-order-options-featured .delivery-toggle {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    color: var(--rule-ink);
+    background: #fff9ea;
+  }
+  .deli-order-options-featured .delivery-toggle::after {
+    content: "";
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-2px) rotate(45deg);
+  }
+  .deli-order-options-featured .delivery-toggle[aria-expanded=true]::after {
+    transform: translateY(2px) rotate(225deg);
+  }
+  .deli-order-options-featured :is(.delivery-toggle,ul)[hidden] { display: none; }
+  .deli-order-options-featured #delivery-providers li a {
+    color: var(--rule-ink);
+    background: var(--deli-paper,#fff9ea);
+    border-color: var(--rule-quiet);
+    padding-inline: 8px;
+    white-space: nowrap;
+    width: 100%;
+  }
+  body:is(.menu-page,.ordering-app) .menu-section .sort-control select {
+    max-width: 165px;
+    padding-inline: 6px 2px;
+  }
+  body:is(.menu-page,.ordering-app) .menu-section .results-line {
+    gap: 4px;
+    margin-top: 4px;
+    padding-bottom: 4px;
+  }
+  body:is(.menu-page,.ordering-app) .menu-section .results-line > span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+  body.ordering-app .menu-section:has(.menu-tools[open]) .app-builder { grid-column: 1/-1; }
+  body.ordering-app #lunch-shortcut { margin-block: 0; }
+  body.ordering-app #ordering-alert { margin-block: 0; }
+}
+@media screen and (max-width: 1119px) {
+  body.menu-page .deli-order-options.deli-order-options-featured {
+    grid-template-columns: minmax(0,1.18fr) minmax(0,1fr);
+    gap: 6px;
+    padding: 5px;
+    margin-block: 4px 6px;
+  }
+  .deli-order-options-featured > div { grid-column: 1/-1; }
+  .deli-order-options-featured > div > :is(h2,p:not(.holiday-context)) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .deli-order-options-featured > div:not(:has(.holiday-context:not([hidden]))) { display: contents; }
+  .deli-order-options-featured > .order-direct { height: 100%; }
+  .deli-order-options-featured #delivery-providers {
+    display: grid;
+    grid-column: 1/-1;
+    grid-template-columns: repeat(auto-fit,minmax(116px,1fr));
+    align-items: stretch;
+  }
+  .deli-order-options-featured #delivery-providers[hidden] { display: none; }
+  .deli-order-options-featured:has(.delivery-toggle[hidden]) .order-direct { grid-column: 1/-1; }
+}
+@media screen and (max-width: 600px) {
+  body.menu-page .menu-section .section-heading .search { height: 46px; padding-inline: 8px; }
+  body.menu-page .menu-section .section-heading .search input { padding-inline: 0; min-width: 0; }
+  body.menu-page .menu-section .section-heading { gap: 7px; }
+  body.menu-page .menu-section .menu-intro { line-height: 1.35; }
+}
+@media screen and (max-width: 520px) {
+  body:is(.ordering-app,.menu-page) .menu-directory,
+  body:is(.ordering-app,.menu-page) .results-line { grid-column: 1 / -1; }
+}
+/* The back link and pickup address belong on one line in the standard layout.
+   If the owner hides, moves, or replaces either, keep the original flow. */
+@media screen {
+  .menu-page #main:has(> .menu-back:not([data-cms-section-hidden]) + #start-order[hidden] + .order-strip:not([data-cms-section-hidden])) {
+    display: grid;
+    grid-template-columns: fit-content(34%) minmax(0,1fr);
+    align-items: stretch;
+  }
+  .menu-page #main > :not(.menu-back,.order-strip) { grid-column: 1/-1; }
+  .menu-page #main:has(> .menu-back:not([data-cms-section-hidden]) + #start-order[hidden] + .order-strip:not([data-cms-section-hidden])) > .menu-back {
+    margin: 0;
+    padding: 5px clamp(12px,2.6vw,42px);
+    border-right: var(--card-edge);
+    border-bottom: 3px solid var(--rule-ink);
+    line-height: 1.3;
+  }
+  .menu-page #main .order-strip { min-width: 0; padding-block: 4px; }
+  body.menu-page .menu-tools .quick-ingredients { flex-wrap: wrap; overflow: visible; }
+  .menu-page .menu-tools-body > details > summary {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+@media screen and (min-width: 1240px) {
+  .menu-page .menu-tools-body:not(:has(> details[open])) > details > summary {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+    align-content: center;
+    justify-items: start;
+    font-size: 16px;
+    gap: 3px;
+    padding: 6px 8px;
+  }
+  .menu-page .menu-tools-body:not(:has(> details[open])) > details > summary > :last-child {
+    margin: 0;
+    font-size: 13px;
+  }
+  .menu-page .menu-tools-body:not(:has(> details[open])) > .sandwich-finder > summary::after {
+    position: absolute;
+    right: 7px;
+    bottom: 9px;
+  }
+  .menu-page .menu-tools-body:has(> details[open]) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .menu-page .menu-tools-body:has(> details[open]) > * { grid-column: 1/-1; }
+}
+@media screen and (max-width: 600px) {
+  body.menu-page #main .order-strip { column-gap: 6px; padding-inline: 8px; }
+  body.menu-page #main .order-strip .prep-pill { white-space: normal; text-align: end; }
+  body.menu-page .menu-section .menu-intro { margin-block: 4px 0; }
+  body.menu-page #main #ordering-alert { margin-block: 7px 0; padding-block: 8px; }
+  body.menu-page .menu-section .shop-layout { padding-top: 7px; }
+  body:is(.ordering-app,.menu-page) .menu-section .filter-fields input { min-width: 0; }
+}
+
+@media screen {
+
+  /* The story keeps its editorial rhythm while reducing unused vertical bands. */
+  body[data-cms-page="story"] .story-opening {
+    grid-template-columns: minmax(320px, .8fr) minmax(0, 1.2fr);
+    padding-block: clamp(18px, 2vw, 26px);
+    gap: clamp(24px, 3vw, 38px);
+  }
+  body[data-cms-page="story"] .story-opening p:not(.guest-kicker) { line-height: 1.5; }
+  body[data-cms-page="story"] .story-opening p + p { margin-top: 12px; }
+  body[data-cms-page="story"] .story-opening .guest-actions { margin-top: 14px; }
+  body[data-cms-page="story"] .deli-film {
+    padding-block: clamp(18px, 2vw, 26px);
+    gap: clamp(26px, 3vw, 38px);
+  }
+  body[data-cms-page="story"] .deli-family {
+    padding-block: clamp(20px, 2.2vw, 28px);
+    gap: clamp(28px, 4vw, 54px);
+  }
+  body[data-cms-page="story"] .deli-craft {
+    padding-block: clamp(20px, 2.2vw, 28px);
+    gap: clamp(32px, 4vw, 52px);
+  }
+  body[data-cms-page="story"] .recognition-section {
+    padding-block: clamp(22px, 2.4vw, 30px);
+  }
+  body[data-cms-page="story"] .recognition-quote {
+    padding-block: 26px 34px;
+    margin-bottom: 16px;
+  }
+  body[data-cms-page="story"] .award-row { padding-block: 21px; }
+  body[data-cms-page="story"] .recognition-note { margin-top: 20px; }
+  body[data-cms-page="story"] .guest-last-stop { padding-block: clamp(20px, 2.2vw, 28px); }
+
+  /* Visit information is grouped tightly enough to scan without crowding taps. */
+  body[data-cms-page="visit"] .visit-intro {
+    padding-block: clamp(22px, 2vw, 28px);
+    gap: 18px clamp(28px, 3.5vw, 44px);
+  }
+  body[data-cms-page="visit"] .visit-sections > section { padding-block: 28px; }
+  body[data-cms-page="visit"] .guest-questions { padding-block: 36px; }
+  body[data-cms-page="visit"] .guest-questions .guest-section-head {
+    padding-bottom: 14px;
+    margin-bottom: 12px;
+  }
+  body[data-cms-page="visit"] .guest-questions details { padding-bottom: 12px; }
+  body[data-cms-page="visit"] .guest-questions summary { padding-top: 15px; }
+  body[data-cms-page="visit"] .guest-contact { padding-block: 30px; }
+
+  /* Group-lunch and catering forms retain 44px-plus controls and use their grid. */
+  body:is([data-cms-page="group"],[data-cms-page="catering"]).expansion-page main {
+    padding-bottom: 36px;
+  }
+  body:is([data-cms-page="group"],[data-cms-page="catering"]) .expansion-hero {
+    padding-block: 14px;
+    gap: 16px clamp(32px, 4vw, 52px);
+  }
+  body:is([data-cms-page="group"],[data-cms-page="catering"]) .expansion-hero h1 {
+    font-size: clamp(44px, 5vw, 66px);
+    line-height: 1;
+  }
+  body:is([data-cms-page="group"],[data-cms-page="catering"]) .expansion-panel {
+    margin-top: 22px;
+    padding: clamp(20px, 2.6vw, 32px);
+  }
+  body:is([data-cms-page="group"],[data-cms-page="catering"]) .expansion-panel > h2,
+  body:is([data-cms-page="group"],[data-cms-page="catering"]) .panel-heading h2 {
+    margin-block: 8px 18px;
+    font-size: clamp(40px, 4.8vw, 60px);
+  }
+  body:is([data-cms-page="group"],[data-cms-page="catering"]) .expansion-form {
+    gap: 13px;
+  }
+  body:is([data-cms-page="group"],[data-cms-page="catering"]) .form-grid {
+    gap: 13px 16px;
+  }
+  body:is([data-cms-page="group"],[data-cms-page="catering"]) .expansion-form input,
+  body:is([data-cms-page="group"],[data-cms-page="catering"]) .expansion-form select {
+    min-height: 48px;
+    padding-block: 9px;
+  }
+  body:is([data-cms-page="group"],[data-cms-page="catering"]) .expansion-form textarea {
+    min-height: 100px;
+  }
+  body:is([data-cms-page="group"],[data-cms-page="catering"]) .organizer-brief {
+    margin-top: 16px;
+    padding: clamp(16px, 2vw, 22px);
+  }
+
+  /* The browser-app guides already fit a screen on desktop. Trim only slack. */
+  body.phone-page .phone-showcase {
+    gap: clamp(18px, 3vw, 42px);
+    padding-top: clamp(16px, 2vw, 28px);
+    padding-bottom: 16px;
+  }
+  body.phone-page .phone-editorial { padding-top: clamp(6px, 1.5vw, 18px); }
+
+  @media (max-width: 800px) {
+    body[data-cms-page="story"] .story-opening { grid-template-columns: 1fr; }
+    body[data-cms-page="story"] .story-opening,
+    body[data-cms-page="story"] .deli-film { padding-block: 18px; }
+    body[data-cms-page="story"] .deli-family,
+    body[data-cms-page="story"] .deli-craft { padding-block: 22px; }
+    body[data-cms-page="story"] .recognition-section { padding-block: 24px; }
+  }
+
+  @media (max-width: 839px) {
+    body.phone-page .phone-showcase { gap: 12px; padding-top: 12px; }
+    body.phone-page .phone-editorial h1 { margin-block: 10px 8px; }
+    body.phone-page .phone-deck { margin-bottom: 12px; }
+    body.phone-page .phone-tools { margin-top: 10px; }
+  }
+
+  @media (max-width: 700px) {
+    body[data-cms-page="story"] .award-row {
+      grid-template-columns: 64px minmax(0, 1fr);
+      column-gap: 16px;
+      padding-block: 18px;
+    }
+    body[data-cms-page="visit"] .visit-intro { padding-block: 22px; }
+    body[data-cms-page="visit"] .visit-sections > section,
+    body[data-cms-page="visit"] .visit-sections > section + section { padding-block: 24px; }
+    body[data-cms-page="visit"] .guest-questions,
+    body[data-cms-page="visit"] .guest-contact { padding-block: 26px; }
+    body:is([data-cms-page="group"],[data-cms-page="catering"]) .expansion-hero {
+      padding-block: 14px;
+    }
+    body:is([data-cms-page="group"],[data-cms-page="catering"]) .expansion-hero h1 {
+      font-size: clamp(42px, 12.5vw, 58px);
+      line-height: 1;
+    }
+    body:is([data-cms-page="group"],[data-cms-page="catering"]) .expansion-panel {
+      padding: 16px;
+    }
+    body:is([data-cms-page="group"],[data-cms-page="catering"]) .expansion-panel > h2,
+    body:is([data-cms-page="group"],[data-cms-page="catering"]) .panel-heading h2 {
+      font-size: clamp(36px, 11.5vw, 48px);
+    }
+    body:is([data-cms-page="group"],[data-cms-page="catering"]) .organizer-brief textarea {
+      min-height: 240px;
+    }
+  }
+}
