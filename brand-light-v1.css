@@ -68,7 +68,7 @@
     width: auto;
     aspect-ratio: 2048/1127;
     z-index: 1;
-    background: url("assets/lettering-light-v1.svg") no-repeat center / contain;
+    background: url("assets/lettering-light-v2.svg") no-repeat center / contain;
     opacity: var(--letter-light,0);
     transition: opacity var(--sign-speed,140ms) ease-out;
   }
