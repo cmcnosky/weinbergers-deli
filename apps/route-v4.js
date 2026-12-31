@@ -17,6 +17,12 @@
   },{once:true});
 })();
 
+// The page has a <base>, so "Skip to menu" carries a full address. Give it the current one as it is used: with any
+// other (a search, an item, index.html) the browser would reload the page instead of moving down it.
+document.querySelector('.skip')?.addEventListener('click', (event) => {
+  event.currentTarget.href = location.pathname + location.search + '#menu';
+});
+
 // The account drawer also contains the owner's editable navigation. Keep menu
 // destinations inside the phone experience, including when opened in a new tab.
 (() => {

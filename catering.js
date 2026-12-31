@@ -18,6 +18,16 @@
    if(!active||active===document.body||!active.getClientRects().length){target.tabIndex=-1;target.focus({preventScroll:true})}
   });
  }
+ // A problem with one field is reported at that field, the way the browser reports a missing required one: it takes
+ // focus, comes into view and shows the message. The message clears as soon as anything in the form changes, because
+ // the fix may be in another field.
+ function fieldProblem(field,message){
+  notice('');
+  field.setCustomValidity(message);
+  const clear=()=>{field.setCustomValidity('');field.form.removeEventListener('input',clear);field.form.removeEventListener('change',clear)};
+  field.form.addEventListener('input',clear);field.form.addEventListener('change',clear);
+  field.reportValidity();
+ }
  function copyLink(field,report,success){field.select();const fallback=()=>report('Link selected. Copy it to save or share privately.');try{const result=navigator.clipboard?.writeText(field.value);if(!result||typeof result.then!=='function'){fallback();return Promise.resolve(false)}return result.then(()=>{report(success);return true}).catch(()=>{fallback();return false})}catch{fallback();return Promise.resolve(false)}}
  function copyFeedback(message){const target=$('#catering-copy-feedback');if(target){target.textContent=message;target.hidden=false}}
  function validToken(value){return typeof value==='string'&&/^[A-Za-z0-9._-]{16,512}$/.test(value)}
@@ -87,12 +97,12 @@
  }
 
  async function submit(form){
-  if(!Deli.connected)return saveDraft(form);
   const data=Object.fromEntries(new FormData(form)),budget=String(data.budget||'').trim(),eventAt=new Date(data.event_at);
-  if(Number.isNaN(eventAt.valueOf())||eventAt<=new Date()){notice('Choose a future event date and time.',true);form.elements.event_at.focus();return}
+  if(Number.isNaN(eventAt.valueOf())||eventAt<=new Date())return fieldProblem(form.elements.event_at,'Choose a future event date and time.');
   const body={contact_name:data.contact_name.trim(),email:data.email.trim(),event_at:eventAt.toISOString(),headcount:Number(data.headcount),fulfillment:data.fulfillment,details:data.details.trim()};
-  if(!body.contact_name){notice('Enter the name the deli should contact.',true);form.elements.contact_name.focus();return}if(body.details.length<3){notice('Tell the deli what food you need.',true);form.elements.details.focus();return}
-  if(data.fulfillment==='delivery'&&!String(data.address||'').trim()){notice('Enter the delivery address so the deli can review the request.',true);form.elements.address?.focus();return}
+  if(!body.contact_name)return fieldProblem(form.elements.contact_name,'Enter the name the deli should contact.');if(body.details.length<3)return fieldProblem(form.elements.details,'Tell the deli what food you need.');
+  if(data.fulfillment==='delivery'&&!String(data.address||'').trim())return fieldProblem(form.elements.address,'Enter the delivery address so the deli can review the request.');
+  if(!Deli.connected)return saveDraft(form);
   if(data.phone)body.phone=data.phone.trim();if(data.address)body.address=data.address.trim();if(budget)body.budget_cents=Math.round(Number(budget)*100);if(data.dietary_notes)body.dietary_notes=data.dietary_notes.trim();
   const button=form.querySelector('button[type="submit"]');button.disabled=true;button.textContent='Sending request…';
   try{

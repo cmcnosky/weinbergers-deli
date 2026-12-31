@@ -96,7 +96,14 @@ function leaveProductURL(){
   syncDiscoveryURL('replace');
  }
 }
-function open(html,view){viewRequestGeneration++;if(view!=='product'&&urlItem)leaveProductURL();if(view!=='status'&&trackedOrder){statusRequestGeneration++;trackedOrder=null;trackedOrderSignature=''}const wasOpen=dialog.open;if(!wasOpen){lastFocus=Date.now()-interactionAt<1500&&interactionOpener?.isConnected?interactionOpener:document.activeElement;interactionOpener=null}replaceDialog(html);dialog.dataset.view=view;if(!wasOpen){dialog.showModal();dialog.querySelector('button,input')?.focus({preventScroll:true})}if(removedLine)removalToast(removedLine.name)}function close(fromHistory=false){const wasOpen=dialog.open,returnFocus=wasOpen?lastFocus:null,closesSharedItem=dialog.dataset?.view==='product'&&urlItem,rehomeUndo=removedLine;viewRequestGeneration++;statusRequestGeneration++;if(wasOpen)dialog.close();trackedOrder=null;trackedOrderSignature='';if(closesSharedItem&&!fromHistory)leaveProductURL();if(rehomeUndo)removalToast(rehomeUndo.name);selectBottomNav();restoreDialogFocus(returnFocus)}
+function open(html,view){viewRequestGeneration++;if(view!=='product'&&urlItem)leaveProductURL();if(view!=='status'&&trackedOrder){statusRequestGeneration++;trackedOrder=null;trackedOrderSignature=''}const wasOpen=dialog.open,sameView=wasOpen&&dialog.dataset.view===view;if(!wasOpen){lastFocus=Date.now()-interactionAt<1500&&interactionOpener?.isConnected?interactionOpener:document.activeElement;interactionOpener=null}replaceDialog(html);dialog.dataset.view=view;if(!wasOpen){dialog.showModal();dialog.querySelector('button,input')?.focus({preventScroll:true})}if(!sameView)dialog.scrollTop=0;reserveSheetBars();if(removedLine)removalToast(removedLine.name)}function close(fromHistory=false){const wasOpen=dialog.open,returnFocus=wasOpen?lastFocus:null,closesSharedItem=dialog.dataset?.view==='product'&&urlItem,rehomeUndo=removedLine;viewRequestGeneration++;statusRequestGeneration++;if(wasOpen)dialog.close();trackedOrder=null;trackedOrderSignature='';if(closesSharedItem&&!fromHistory)leaveProductURL();if(rehomeUndo)removalToast(rehomeUndo.name);selectBottomNav();restoreDialogFocus(returnFocus)}
+// The sheet keeps its scroll position while it is closed, so open() starts a different sheet at the top. Its title and
+// add bars are pinned: this keeps a control reached by keyboard from stopping underneath them.
+function reserveSheetBars(){
+ const bar=selector=>{const height=dialog.querySelector(selector)?.offsetHeight;return height?`${height+10}px`:'0px'};
+ dialog.style.scrollPaddingBlock=`${bar('.modal-head')} ${bar('.modal-bottom')}`;
+}
+window.addEventListener('resize',()=>{if(dialog.open)reserveSheetBars()});
 function cancelDialog(event){event.preventDefault();close()}
 dialog.addEventListener('cancel',cancelDialog);
 dialog.addEventListener('change',e=>{if(e.target.id==='help-choice')syncHelpItem();if(e.target.id==='accept-recipe-change')updateProductPrice()});

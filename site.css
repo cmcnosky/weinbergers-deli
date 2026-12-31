@@ -1108,8 +1108,8 @@ html { font-variant-emoji: text; }
 .wd-footer__links { align-items: start; }
 .wd-footer .copy-address { text-decoration: none; }
 
-/* Category list beside the menu, 700 to 1179px: "Turkey/Chicken" left no room for its item count. */
-@media (min-width: 700px) and (max-width: 1179px) {
+/* Category list beside the menu, 601 to 1179px: "Turkey/Chicken" left no room for its item count. */
+@media (min-width: 601px) and (max-width: 1179px) {
   .menu-page .chip { gap: 4px; padding-inline: 6px; }
 }
 
@@ -1139,3 +1139,12 @@ html { font-variant-emoji: text; }
 
 /* Item sheet: at some window heights a 1px line of the scrolling choices showed under the pinned add bar. */
 .menu-page #dialog[data-view="product"] .modal-bottom { box-shadow: 0 -4px 0 rgba(104, 22, 42, .12), 0 2px 0 var(--wd-gold); }
+
+/* iOS Safari sizes its native date and time fields without counting padding: on a phone they ran about 28px past
+   the edge of the group and catering forms and stood taller than the other fields. Native styling is turned off for
+   them there; the picker still opens. The touch-callout test matches iOS only. The pickup planner's time field has
+   the same fix in lunch-tools.css, which the phone previews load too. */
+@supports (-webkit-touch-callout: none) {
+  .expansion-form input[type="datetime-local"] { appearance: none; -webkit-appearance: none; min-width: 0; }
+  .expansion-form ::-webkit-date-and-time-value { text-align: left; }
+}

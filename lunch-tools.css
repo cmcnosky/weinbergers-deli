@@ -135,3 +135,10 @@ body #dialog[data-view=product] .shared-pricing .option-label input:checked{grid
 body #dialog[data-view=product] .customization-options{padding-inline:9px}
 body #dialog[data-view=product] .shared-pricing .option-label:has(input:checked) span{min-width:0}}
 }
+/* iOS Safari sizes a native time field without counting padding, so the pickup planner cut it off at the sheet's edge.
+   The touch-callout test matches iOS only; the time picker still opens. */
+@supports (-webkit-touch-callout:none){
+#dialog .lunch-sheet :is(select,input[type="time"]){height:48px}
+#dialog .lunch-sheet input[type="time"]{display:flex;align-items:center;-webkit-appearance:none;appearance:none}
+#dialog .lunch-sheet ::-webkit-date-and-time-value{text-align:left}
+}
