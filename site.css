@@ -1098,3 +1098,44 @@ html { font-variant-emoji: text; }
 @media (min-width: 601px) and (max-width: 699px) {
   .menu-page main > .order-strip { margin-top: 0; }
 }
+
+/* Visit page: an older rule gave one button in this row its own margin and display, so its box sat 4px lower
+   than its neighbour on phones and its text 6px higher on desktop. */
+.guest-actions > .guest-journey-account { display: inline-flex; margin: 0; }
+
+/* Menu page footer: an older rule centred the three link columns on each other, so their headings started at
+   different heights; it also underlined the Copy address button there and nowhere else. */
+.wd-footer__links { align-items: start; }
+.wd-footer .copy-address { text-decoration: none; }
+
+/* Category list beside the menu, 700 to 1179px: "Turkey/Chicken" left no room for its item count. */
+@media (min-width: 700px) and (max-width: 1179px) {
+  .menu-page .chip { gap: 4px; padding-inline: 6px; }
+}
+
+/* Home page: the phone link beside "Plan your visit" is a text link, but picked up the button rule's lower
+   line as well as its own underline. */
+.home-counter-page .guest-actions > a.guest-text-link[href^="tel:"] { box-shadow: none; }
+
+/* Item sheet, 760px and wider: the pinned title sat over the right-hand column only, so a row of choices scrolling
+   under it showed its left half. Once the sheet is scrolled (customer.js sets is-scrolled) the title bar runs the
+   full width. The photo is lifted above that extension so it scrolls out over it. */
+@media (min-width: 760px) {
+  .menu-page #dialog[data-view="product"] .detail-visual { position: relative; z-index: 5; }
+  .menu-page #dialog[data-view="product"].is-scrolled .modal-head::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 100%;
+    bottom: -6px;
+    width: 100vw;
+    border-bottom: inherit;
+    background: inherit;
+  }
+}
+
+/* Search field: Chromium drew its own clear button beside the page's. */
+.menu-page #search::-webkit-search-cancel-button { display: none; }
+
+/* Item sheet: at some window heights a 1px line of the scrolling choices showed under the pinned add bar. */
+.menu-page #dialog[data-view="product"] .modal-bottom { box-shadow: 0 -4px 0 rgba(104, 22, 42, .12), 0 2px 0 var(--wd-gold); }
