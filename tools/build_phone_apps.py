@@ -26,7 +26,7 @@ for slug, (platform, card) in PLATFORMS.items():
     html = html.replace('class="embedded" data-cms-page', f'class="embedded ordering-app" data-platform="{slug}" data-cms-page')
     html = html.replace(PUBLIC + 'mobile.html', url)
     html = html.replace('Weinberger’s Deli — Chicago deli. Grapevine, Texas.', f'Weinberger’s Deli · {platform} menu')
-    html = html.replace('weinbergers-main-street-reuben-v61.jpg', card)
+    html = html.replace('weinbergers-main-street-reuben-v62.jpg', card)
     html = html.replace('Gayle’s Super Reuben beside the Weinberger’s Deli sign on Main Street in Grapevine, Texas.', 'The Weinberger’s Deli logo and Jaybird’s Sandwich with the ' + platform + ' app label.')
     # account-menu.js follows mobile.html; tools/sync_versions.py keeps that version current.
     html = re.sub(r'offline\.js\?v=[\d-]+', 'offline.js?v=20261201-8', html)

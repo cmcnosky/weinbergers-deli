@@ -68,16 +68,16 @@
  // A saved CMS revision can still carry the former default artwork.
  // Match only the previous defaults on their own routes. Custom images win.
  const previousCards={
-  iphone:'weinbergers-iphone-ordering-mark-cuban-20261120-r3.png',
-  android:'weinbergers-gayles-reuben-corrected-20261120-r4.png',
-  website:'weinbergers-storefront-reuben-v60.jpg'
+  iphone:['weinbergers-iphone-ordering-mark-cuban-20261120-r3.png'],
+  android:['weinbergers-gayles-reuben-corrected-20261120-r4.png'],
+  website:['weinbergers-storefront-reuben-v60.jpg','weinbergers-main-street-reuben-v61.jpg']
  };
  const pageCard={image:document.querySelector('meta[property="og:image"]')?.content,
   image_alt:document.querySelector('meta[property="og:image:alt"]')?.content};
  function shareMetadata(page){
   const seo=page?.seo;
   const previous=previousCards[page?.id]||previousCards.website;
-  if(pageCard.image && seo?.image==='https://cmcnosky.github.io/weinbergers-deli/assets/'+previous){
+  if(pageCard.image && previous.some(name=>seo?.image==='https://cmcnosky.github.io/weinbergers-deli/assets/'+name)){
    return {...seo,...pageCard};
   }
   return seo;
