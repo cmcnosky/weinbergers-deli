@@ -8,12 +8,23 @@
   const queryTerms = value => normalize(value).split(' ').filter(Boolean);
   function queryMatches(product, query) {
     const text = normalize(product.name + ' ' + product.category + ' ' + product.description);
-    return queryTerms(query).every(term => text.includes(term));
+    const wanted = queryTerms(query);
+    // A search made only of symbols has nothing to look for; it must not read as "everything matches".
+    return wanted.length > 0 && wanted.every(term => text.includes(term));
   }
+  // Ingredients match where a word starts or ends, never mid-word: "egg" must not find or hide "veggie" and
+  // "ham" must not find "champagne", while "nut" still catches "peanut" and "mayo" still catches "mayonnaise".
+  // Leaving an ingredient out stays the cautious side: a plural also hides the singular ("onions" hides "onion").
+  const atWordEdge = (text, term) => {
+    const padded = ' ' + text + ' ';
+    return padded.includes(' ' + term) || padded.includes(term + ' ');
+  };
+  const leftOut = (text, term) => atWordEdge(text, term)
+    || (term.length > 3 && term.endsWith('s') && atWordEdge(text, term.slice(0, -1)));
   function matches(product, filters) {
     const text = normalize(product.name + ' ' + product.description);
-    return terms(filters.include).every(term => text.includes(term))
-      && terms(filters.exclude).every(term => !text.includes(term))
+    return terms(filters.include).every(term => atWordEdge(text, term))
+      && terms(filters.exclude).every(term => !leftOut(text, term))
       && (!filters.max || product.base_price_cents != null && product.base_price_cents <= Number(filters.max));
   }
   function sort(products, mode, query) {
@@ -47,10 +58,10 @@
   function readURLState(search) {
     const params = new URLSearchParams(search || '');
     return {
-      q: params.get('q') || '',
+      q: (params.get('q') || '').trim(),
       include: params.get('include') || '',
       exclude: params.get('exclude') || '',
-      max: params.get('max') || '',
+      max: /^\d+$/.test(params.get('max') || '') ? params.get('max') : '',
       category: params.get('category') || 'All',
       compare: (params.get('compare') || '').split(',').filter(Boolean),
       sort: validSort(params.get('sort')),

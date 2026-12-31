@@ -1,3 +1,4 @@
+@layer legacy {
 /* Owner-selected tokens extend the approved brand; the default keeps its structure. */
 html[data-cms-styled] { --serif:var(--display); }
 [data-cms-removed], [data-cms-section-hidden] { display:none!important; }
@@ -23,4 +24,5 @@ html[data-cms-styled] .guest-section { padding-block:calc(54px * var(--cms-spaci
 @media(max-width:700px) {
  [data-cms-section]:is([data-cms-layout="two-column"],[data-cms-layout="three-column"]) { grid-template-columns:minmax(0,1fr); }
  [data-cms-section][data-cms-layout="featured"] { padding-block:32px; }
+}
 }

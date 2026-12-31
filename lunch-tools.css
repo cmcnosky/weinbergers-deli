@@ -1,3 +1,4 @@
+@layer legacy {
 /* Compact service rail and itemized lunch tickets, in the deli's own colors. */
 #lunch-strip,.lunch-actions,.lunch-sheet,.lunch-callout,.week-hours{--rule:#70182a;--stock:#fff9eb;--butter:#ffdf70}
 body #lunch-strip,body .lunch-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:2px solid var(--rule);border-radius:6px;overflow:hidden;gap:2px;background:var(--rule);margin:7px 0;grid-column:1/-1}
@@ -133,3 +134,4 @@ body #dialog[data-view=product] .shared-pricing .option-label:has(input:checked)
 body #dialog[data-view=product] .shared-pricing .option-label input:checked{grid-row:1/3}
 body #dialog[data-view=product] .customization-options{padding-inline:9px}
 body #dialog[data-view=product] .shared-pricing .option-label:has(input:checked) span{min-width:0}}
+}

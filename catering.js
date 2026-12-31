@@ -5,7 +5,19 @@
  const draftKey='wd-catering-draft-v1',accessKey='wd-catering-access-v1',acceptKey='wd-catering-accept-attempt-v1';let access=read(accessKey,null),current=null;
  function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
  function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}}
- function notice(message,error=false){const target=$('#catering-notice');target.textContent=message;target.classList.toggle('error',error);target.hidden=!message}
+ function notice(message,error=false){const target=$('#catering-notice');target.textContent=message;target.classList.toggle('error',error);target.hidden=!message;if(message)revealNotice(target)}
+ // A notice that answers something the guest just did must be seen: bring it into view, and take focus if the
+ // control that had it is gone. Notices shown while the page loads stay where they are.
+ function revealNotice(target){
+  if(!navigator.userActivation?.isActive)return;
+  requestAnimationFrame(()=>{
+   if(target.hidden||!target.textContent)return;
+   const box=target.getBoundingClientRect();
+   if(box.top<0||box.bottom>innerHeight)target.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+   const active=document.activeElement;
+   if(!active||active===document.body||!active.getClientRects().length){target.tabIndex=-1;target.focus({preventScroll:true})}
+  });
+ }
  function copyLink(field,report,success){field.select();const fallback=()=>report('Link selected. Copy it to save or share privately.');try{const result=navigator.clipboard?.writeText(field.value);if(!result||typeof result.then!=='function'){fallback();return Promise.resolve(false)}return result.then(()=>{report(success);return true}).catch(()=>{fallback();return false})}catch{fallback();return Promise.resolve(false)}}
  function copyFeedback(message){const target=$('#catering-copy-feedback');if(target){target.textContent=message;target.hidden=false}}
  function validToken(value){return typeof value==='string'&&/^[A-Za-z0-9._-]{16,512}$/.test(value)}

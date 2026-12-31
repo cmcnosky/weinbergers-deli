@@ -1,3 +1,4 @@
+@layer legacy {
 /* The counter feature uses Dan's restaurant colors, fonts and editable spacing. */
 .home-counter-page {
   --counter-gutter: clamp(18px, 4vw, 68px);
@@ -218,4 +219,5 @@
  .home-counter-page .guest-section .signature-grid article h3 { font-size:calc(25px * var(--cms-font-scale,1)); }
  .home-counter-page .guest-section .signature-grid article .guest-text-link { margin:0; }
  .home-counter-page .guest-section > .counter-index { margin-top:0; border-top:0; }
+}
 }

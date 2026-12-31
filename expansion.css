@@ -1,3 +1,4 @@
+@layer legacy {
 .expansion-page{margin:0;background:var(--yellow);color:var(--ink);min-height:100vh}
 .expansion-header{display:flex;align-items:center;justify-content:space-between;gap:30px;padding:10px clamp(20px,4vw,60px);border-bottom:6px solid var(--line);background:var(--yellow);position:sticky;top:0;z-index:10}
 .expansion-header img{width:138px;height:72px;object-fit:cover}
@@ -80,4 +81,5 @@
  .expansion-panel{border-width:3px;box-shadow:6px 6px 0 var(--red);padding:20px}.form-grid,.participant{grid-template-columns:1fr}.group-summary dl,.expansion-panel dl{grid-template-columns:1fr}
  .panel-heading{display:block}.panel-heading .expansion-secondary{margin-bottom:15px}.copy-row{grid-template-columns:1fr}.pickup-choices{grid-template-columns:1fr}.usual-card{grid-template-columns:1fr}.usual-actions{justify-content:flex-start}
  .expansion-footer{display:grid;font-size:11px}.expansion-footer strong{font-size:25px}
+}
 }

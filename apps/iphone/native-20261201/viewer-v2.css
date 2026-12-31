@@ -1,3 +1,4 @@
+@layer legacy {
 :root{color-scheme:light;--paper:#f8f1de;--ink:#241b17;--red:#64192a;--gold:#edbe49;background:var(--paper);font:16px/1.45 "DM Sans",system-ui,sans-serif;color:var(--ink)}
 *{box-sizing:border-box}
 body{margin:0;border-top:6px solid var(--red)}
@@ -52,3 +53,4 @@ h2{font-size:clamp(24px,2.6vw,32px);margin:0 0 9px}
 @media(max-width:680px){.recording{width:100%}.phone-viewport{height:clamp(405px,68svh,700px)}}
 
 .use-options a[hidden]{display:none}
+}

@@ -1,3 +1,4 @@
+@layer legacy {
 /* Readable counter typography: retain the deli's typefaces, increase the small print. */
 .guest-page { font-size: 18px; }
 .guest-kicker { font-size: 16px; font-weight: 800; line-height: 1.55; letter-spacing: .05em; }
@@ -124,4 +125,5 @@
   .guest-kicker { font-size: 15px; }
   .film-launch > span { font-size: 24px; }
   .film-play { width: 48px; height: 48px; font-size: 22px; }
+}
 }

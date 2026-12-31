@@ -1,3 +1,4 @@
+@layer legacy {
 /* Legible controls and stable image boxes across the ordering journey. */
 :root{--focus:#134aa0}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
@@ -213,4 +214,5 @@ body.phone-page .phone-label{font-family:var(--sans);font-size:12px;font-weight:
 }
 @media(max-width:600px) and (min-resolution:2.5dppx), (max-width:600px) and (-webkit-min-device-pixel-ratio:2.5){
  .detail-image{max-height:min(274px,var(--menu-safe-3x-height,274px))}
+}
 }

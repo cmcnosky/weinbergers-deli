@@ -1,3 +1,4 @@
+@layer legacy {
 /* The phone entries share the ordering engine and use one scrolling surface. */
 body.ordering-app {padding:0 0 calc(76px + env(safe-area-inset-bottom));background:var(--paper)}
 body.ordering-app .header {
@@ -48,3 +49,4 @@ body.ordering-app .header a.brand img {width:156px!important}
 body.ordering-app .header .account-menu button.account-menu__toggle {width:44px;min-width:44px;padding:0;background:var(--paper);border:2px solid var(--red)}
 body.ordering-app .header button#bag-button {font:750 16px/1.2 var(--sans)}
 @media(max-width:360px){body.ordering-app .header a.brand img{width:138px!important}}
+}

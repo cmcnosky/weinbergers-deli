@@ -1,3 +1,4 @@
+@layer legacy {
 .organizer-brief {
   margin-top: 20px;
   padding: clamp(16px, 2.5vw, 24px);
@@ -113,4 +114,5 @@
   .organizer-brief__actions .expansion-secondary {
     width: 100%;
   }
+}
 }

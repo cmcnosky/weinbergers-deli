@@ -1,3 +1,4 @@
+@layer legacy {
 /* Owner workspace: legible forms, bounded lists and explicit publish steps. */
 .staff-header{display:flex;position:relative;flex-wrap:wrap;align-items:center;gap:16px;background:var(--yellow)}
 .staff-header #staff-sections{width:100%;order:3;flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px;border-top:3px solid var(--line);padding-top:8px}
@@ -18,3 +19,4 @@
 .ticket.payment-hold{border:9px solid var(--red)}.ticket-payment-hold{display:grid;gap:8px;background:#fbe5a1;color:#47101f;padding:14px;border-block:3px solid #67162a;margin:12px 0;line-height:1.5;font-size:14px}.ticket-payment-hold strong{font-size:16px}
 
 .ticket-top{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px}.ticket-top h3{min-width:0;max-width:100%;font-size:24px;overflow-wrap:anywhere}.ticket-time{display:inline-block}
+}

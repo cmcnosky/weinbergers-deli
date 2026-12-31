@@ -1,3 +1,4 @@
+@layer legacy {
 /* The footer uses the same CMS logo and the original editable business name. */
 .guest-footer[data-deli-footer] .deli-footer-contact .footer-brand {
   display: block;
@@ -121,3 +122,4 @@
 }
 
 html[data-sign-off] :is(header a,.entry-mark,.footer-brand)::after { --letter-light: 0 !important; }
+}

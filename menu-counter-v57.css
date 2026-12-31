@@ -1,3 +1,4 @@
+@layer legacy {
 /* v57 menu counter: put real food in view quickly while keeping every
    discovery, customization, comparison, save, bag and checkout control. */
 
@@ -164,4 +165,5 @@
 @media(max-width:600px) and (max-height:700px) and (min-resolution:2.5dppx),
        (max-width:600px) and (max-height:700px) and (-webkit-min-device-pixel-ratio:2.5){
  .detail-image{max-height:min(148px,var(--menu-safe-3x-height,148px))}
+}
 }

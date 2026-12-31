@@ -28,8 +28,8 @@ for slug, (platform, card) in PLATFORMS.items():
     html = html.replace('Weinberger’s Deli — Chicago deli. Grapevine, Texas.', f'Weinberger’s Deli · {platform} menu')
     html = html.replace('weinbergers-main-street-reuben-v61.jpg', card)
     html = html.replace('Gayle’s Super Reuben beside the Weinberger’s Deli sign on Main Street in Grapevine, Texas.', 'The Weinberger’s Deli logo and Jaybird’s Sandwich with the ' + platform + ' app label.')
-    for script in ['offline.js', 'account-menu.js']:
-        html = re.sub(re.escape(script) + r'\?v=[\d-]+', script + '?v=20261201-8', html)
+    # account-menu.js follows mobile.html; tools/sync_versions.py keeps that version current.
+    html = re.sub(r'offline\.js\?v=[\d-]+', 'offline.js?v=20261201-8', html)
     html = html.replace('</head>', '<link rel="stylesheet" href="apps/ordering-v2.css"/></head>')
     html = html.replace('<script defer="" src="customer.js', '<script defer src="apps/route-v4.js"></script><script defer="" src="customer.js')
     html = html.replace('href="#menu"', 'href="' + url + '#menu"')
@@ -46,4 +46,9 @@ for slug, (platform, card) in PLATFORMS.items():
     # Both late styles must win over the platform rules, in the same order.
     final_css = re.search(r'(<link[^>]*href="lunch\.css[^"]*"[^>]*><link[^>]*href="sections\.css[^"]*"[^>]*>\s*)', html)[0]
     html = html.replace(final_css, '').replace('</head>', final_css + '</head>')
-    (ROOT / 'apps' / slug / filename).write_text(html)
+    target = ROOT / 'apps' / slug / filename
+    # Keep the ?v= that tools/sync_versions.py gave the app-only files, so regenerating changes nothing.
+    if target.exists():
+        for path, query in set(re.findall(r'"(apps/[\w./-]+\.(?:css|js))(\?v=[\w.-]+)"', target.read_text())):
+            html = html.replace(f'"{path}"', f'"{path}{query}"')
+    target.write_text(html)

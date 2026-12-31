@@ -1,0 +1,1100 @@
+/* Weinberger’s Deli — shared design layer.
+
+   Every older stylesheet sits inside `@layer legacy`. This file is not layered, so a plain selector here
+   wins over any of them without specificity fights (older `!important` rules still win). Load it last.
+
+   1. Tokens          one palette, one type scale, one set of edges
+   2. Site chrome     skip link, contact bar, header, More menu, footer: identical on every guest page
+   3. Components      headings, buttons, panels shared by the pages
+   4. Pages           page-level corrections, one block per page
+*/
+
+/* 1. Tokens */
+:root {
+  --wd-maroon: #67162a;
+  --wd-maroon-deep: #631723;
+  --wd-gold: #f8cc46;
+  --wd-banner: #ffdb60;
+  --wd-banner-soft: #ffe588;
+  --wd-cream: #fff0c9;
+  --wd-paper: #fff9eb;
+  --wd-card: #fffdf6;
+  --wd-soft: #f6e8ca;
+  --wd-rule: #dfcda9;
+  --wd-ink: #191d18;
+  --wd-ink-soft: #4b4437;
+  --wd-on-maroon: #fff6dc;
+  --wd-serif: "DM Serif Display", Georgia, "Times New Roman", serif;
+  --wd-sans: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --wd-radius: 6px;
+  --wd-radius-card: 9px;
+  --wd-edge: 2px;
+  --wd-major: 4px;
+  --wd-gutter: clamp(16px, 4vw, 58px);
+  --wd-focus: 3px solid #1d4ed8;
+}
+
+/* 2. Site chrome */
+.wd-skip {
+  position: absolute;
+  z-index: 2000;
+  top: 8px;
+  left: 8px;
+  padding: 10px 14px;
+  border: var(--wd-edge) solid var(--wd-maroon);
+  border-radius: var(--wd-radius);
+  background: var(--wd-paper);
+  color: var(--wd-maroon);
+  font: 700 15px/1.2 var(--wd-sans);
+  text-decoration: none;
+  transform: translateY(-300%);
+}
+.wd-skip:focus { transform: none; }
+
+.wd-utility {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-sizing: border-box;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 var(--wd-gutter);
+  border: 0;
+  background: var(--wd-maroon);
+  color: var(--wd-on-maroon);
+  font: 600 14px/1.3 var(--wd-sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.wd-utility > a {
+  display: inline-flex;
+  align-items: center;
+  order: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.wd-utility > a:last-child { order: 2; }
+.wd-utility > a > span { white-space: pre; }
+.wd-utility > a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.wd-utility > a:focus-visible { outline: 2px solid var(--wd-on-maroon); outline-offset: -5px; border-radius: 4px; }
+.wd-utility::after {
+  content: "✶ ✶ ✶ ✶";
+  order: 1;
+  color: var(--wd-gold);
+  font-size: 15px;
+  letter-spacing: .12em;
+}
+
+.wd-header {
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px clamp(8px, 2vw, 28px);
+  box-sizing: border-box;
+  margin: 0;
+  padding: 5px var(--wd-gutter);
+  border: 0;
+  border-bottom: var(--wd-major) solid var(--wd-maroon);
+  background: var(--wd-banner);
+  box-shadow: 0 2px 0 #ffdf82, 0 3px 0 var(--wd-maroon);
+  color: var(--wd-ink);
+  font: 400 16px/1.3 var(--wd-sans);
+}
+.wd-brand {
+  --sign-left: 6px;
+  --sign-trim: 3px;
+  --sign-pad-x: 6px;
+  --sign-pad-y: 3px;
+  --sign-corner: 2px;
+  display: block;
+  flex: none;
+  box-sizing: content-box;
+  margin: 0;
+  padding: 3px 6px;
+  border: var(--wd-major) solid var(--wd-maroon);
+  border-radius: var(--wd-radius);
+  background: none;
+  line-height: 0;
+}
+.wd-brand > img {
+  display: block;
+  width: 162px;
+  max-width: none;
+  height: auto;
+  aspect-ratio: 2048 / 1127;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+.wd-brand:focus-visible { outline: var(--wd-focus); outline-offset: 3px; }
+
+.wd-nav {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.wd-nav > a,
+.wd-header .account-menu__toggle,
+.wd-bag {
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 6px 12px;
+  border: var(--wd-edge) solid var(--wd-maroon);
+  border-radius: var(--wd-radius);
+  background: var(--wd-paper);
+  box-shadow: 0 2px 0 var(--wd-maroon);
+  color: var(--wd-maroon);
+  font: 700 15px/1.15 var(--wd-sans);
+  letter-spacing: 0;
+  text-align: center;
+  text-decoration: none;
+  text-transform: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.wd-nav > a[hidden] { display: none; }
+.wd-nav > a:hover,
+.wd-header .account-menu__toggle:hover,
+.wd-header .account-menu__toggle[aria-expanded="true"] { background: #fff; }
+.wd-nav > a:active,
+.wd-header .account-menu__toggle:active,
+.wd-bag:active { box-shadow: none; transform: translateY(2px); }
+.wd-nav > a:focus-visible,
+.wd-header .account-menu__toggle:focus-visible,
+.wd-bag:focus-visible { outline: var(--wd-focus); outline-offset: 2px; }
+/* The menu is the one thing every guest came for: it is the filled button on every page. */
+.wd-nav > a[data-cms-nav="menu"],
+.wd-bag {
+  background: var(--wd-maroon-deep);
+  color: var(--wd-gold);
+}
+.wd-nav > a[data-cms-nav="menu"]:hover,
+.wd-bag:hover { background: #4f1220; }
+.wd-nav > a[aria-current="page"] { box-shadow: 0 2px 0 var(--wd-maroon), inset 0 -4px 0 var(--wd-gold); }
+.wd-nav > a[aria-current="page"]:not([data-cms-nav="menu"]) { background: var(--wd-banner-soft); box-shadow: 0 2px 0 var(--wd-maroon), inset 0 -4px 0 var(--wd-maroon); }
+.wd-nav > a > span[aria-hidden] { display: none; }
+
+.wd-bag { flex: none; padding-inline: 14px; }
+.wd-bag .bag-label { display: inline-block; text-transform: lowercase; }
+.wd-bag .bag-label::first-letter { text-transform: uppercase; }
+.wd-bag #bag-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  background: var(--wd-gold);
+  color: var(--wd-maroon-deep);
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.wd-header .account-menu {
+  position: relative;
+  z-index: 1000;
+  top: auto;
+  right: auto;
+  flex: none;
+  margin: 0 0 0 auto;
+  color: var(--wd-ink);
+  font-family: var(--wd-sans);
+}
+.wd-header .account-menu__toggle {
+  flex: none;
+  min-width: 0;
+  background: none;
+  color: var(--wd-ink);
+}
+.wd-header .account-menu__icon,
+.wd-header .account-menu__icon::before,
+.wd-header .account-menu__icon::after {
+  display: block;
+  width: 19px;
+  height: 2px;
+  background: currentColor;
+  content: "";
+}
+.wd-header .account-menu__icon { position: relative; }
+.wd-header .account-menu__icon::before { position: absolute; top: -6px; }
+.wd-header .account-menu__icon::after { position: absolute; top: 6px; }
+.wd-header .account-menu__label {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip: auto;
+  clip-path: none;
+}
+.wd-header .account-menu__panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(290px, calc(100vw - 24px));
+  /* Short screens: the list scrolls inside the panel instead of being cut off. */
+  max-height: min(72vh, 580px);
+  max-height: min(72dvh, 100dvh - 130px, 580px);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  border: var(--wd-edge) solid var(--wd-maroon);
+  border-radius: var(--wd-radius-card);
+  background: var(--wd-card);
+  box-shadow: 0 4px 0 var(--wd-maroon), 0 14px 30px rgba(25, 29, 24, .22);
+}
+.wd-header .account-menu__panel[hidden] { display: none; }
+.wd-header .account-menu__heading {
+  display: block;
+  padding: 11px 15px;
+  border: 0;
+  background: var(--wd-maroon);
+  color: var(--wd-on-maroon);
+  font: 400 19px/1.2 var(--wd-serif);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.wd-header .account-menu__panel a,
+.wd-header .account-menu__panel button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 46px;
+  margin: 0;
+  padding: 10px 15px;
+  border: 0;
+  border-bottom: 1px solid var(--wd-rule);
+  border-radius: 0;
+  background: var(--wd-card);
+  box-shadow: none;
+  color: var(--wd-ink);
+  font: 600 15px/1.25 var(--wd-sans);
+  letter-spacing: 0;
+  text-align: left;
+  text-decoration: none;
+  text-transform: none;
+}
+.wd-header .account-menu__panel a::after {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-inline: 12px 2px;
+  border-block-start: 2px solid var(--wd-maroon);
+  border-inline-end: 2px solid var(--wd-maroon);
+  transform: rotate(45deg);
+}
+.wd-header .account-menu__panel a:hover,
+.wd-header .account-menu__panel a:focus-visible,
+.wd-header .account-menu__panel button:hover,
+.wd-header .account-menu__panel button:focus-visible { background: var(--wd-banner-soft); }
+.wd-header .account-menu__panel :is(a, button):focus-visible { outline: 3px solid var(--wd-maroon); outline-offset: -3px; }
+.wd-header .account-menu__panel a[aria-current="page"] { color: var(--wd-maroon); font-weight: 700; box-shadow: inset 4px 0 0 var(--wd-maroon); text-decoration: none; }
+.wd-header .account-menu__panel > :last-child,
+.wd-header .account-menu__destinations > :last-child { border-bottom: 0; }
+.wd-header .account-menu__destinations { border-bottom: 1px solid var(--wd-rule); }
+.wd-header .account-menu__account {
+  margin: 0;
+  padding: 10px 15px;
+  border-bottom: 1px solid var(--wd-rule);
+  background: var(--wd-banner-soft);
+  font: 600 13px/1.3 var(--wd-sans);
+  overflow-wrap: anywhere;
+}
+
+/* How many links fit beside the logo. Every link that drops out here is also in the More menu. */
+@media (max-width: 1239px) { .wd-nav > a:nth-child(n+6) { display: none; } }
+@media (max-width: 1079px) { .wd-nav > a:nth-child(n+5) { display: none; } .wd-header--bag .wd-nav > a:nth-child(n+4) { display: none; } }
+@media (max-width: 919px) {
+  .wd-brand > img { width: 136px; }
+  .wd-nav > a:nth-child(n+4) { display: none; }
+  .wd-header--bag .wd-nav > a:nth-child(n+3) { display: none; }
+  .wd-nav > a { font-size: 14px; padding-inline: 8px; }
+}
+@media (max-width: 699px) {
+  .wd-utility { font-size: 13.5px; }
+  .wd-utility::after { display: none; }
+  .wd-utility > a > span { display: none; }
+  .wd-header { position: relative; gap: 8px; padding-block: 5px; }
+  .wd-brand > img { width: 103px; }
+  .wd-nav { flex: 0 1 auto; margin-left: auto; }
+  .wd-nav > a { flex: 0 1 auto; padding-inline: 11px; }
+  .wd-nav > a:nth-child(n+2) { display: none; }
+  .wd-header--bag .wd-nav { display: none; }
+  .wd-header--bag .wd-bag { margin-left: auto; }
+  .wd-header .account-menu { margin-left: 0; }
+  .wd-header .account-menu__toggle { padding-inline: 9px; }
+}
+@media (max-width: 359px) {
+  .wd-brand > img { width: 88px; }
+  .wd-header .account-menu__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
+.wd-footer {
+  display: grid;
+  grid-template-columns: minmax(210px, 1fr) minmax(0, 2.4fr);
+  gap: 22px clamp(24px, 5vw, 72px);
+  box-sizing: border-box;
+  margin: 0;
+  padding: 30px var(--wd-gutter) 18px;
+  border: 0;
+  border-top: var(--wd-major) solid #ffdb65;
+  background: #68172a;
+  box-shadow: inset 0 3px 0 #68172a, inset 0 5px 0 #ffdb65;
+  color: var(--wd-gold);
+  font: 500 15px/1.5 var(--wd-sans);
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+}
+.wd-footer a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.wd-footer a:hover { color: #fff6dc; }
+.wd-footer a:focus-visible, .wd-footer button:focus-visible { outline: 3px solid #fff4c9; outline-offset: 3px; border-radius: 3px; }
+.wd-footer__contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: start;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.wd-footer__contact > p { flex-basis: 100%; margin: 0; color: var(--wd-on-maroon); font: inherit; }
+.wd-footer__contact > a[href^="tel:"] { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+.wd-footer .footer-brand {
+  --sign-left: 9px;
+  --sign-trim: 5px;
+  --sign-pad-x: 9px;
+  --sign-pad-y: 5px;
+  --sign-corner: 3px;
+  display: block;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  margin: 2px 0 6px 2px;
+  padding: 5px 9px;
+  border: var(--wd-major) solid var(--wd-maroon);
+  border-radius: 7px;
+  background: var(--wd-banner);
+  box-shadow: 0 0 0 2px var(--wd-banner);
+  line-height: 0;
+}
+.wd-footer .footer-brand > img { display: block; width: 150px; max-width: 100%; height: auto; aspect-ratio: 2048 / 1127; }
+.wd-footer .footer-brand > :is(strong, span) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.wd-footer .copy-address,
+.wd-footer .address-actions button {
+  min-height: 40px;
+  margin: 0;
+  padding: 6px 12px;
+  border: var(--wd-edge) solid currentColor;
+  border-radius: var(--wd-radius);
+  background: none;
+  box-shadow: none;
+  color: var(--wd-on-maroon);
+  font: 700 14px/1.2 var(--wd-sans);
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+}
+.wd-footer .copy-address:hover { background: rgba(255, 246, 220, .12); }
+.wd-footer__links {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px clamp(16px, 3vw, 40px);
+  margin: 0;
+  padding: 0;
+}
+.wd-footer__links > nav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin: 0;
+  padding: 0 0 0 clamp(14px, 2vw, 24px);
+  border: 0;
+  border-left: 1px solid rgba(248, 204, 70, .4);
+}
+.wd-footer__heading {
+  margin: 0 0 4px;
+  color: var(--wd-on-maroon);
+  font: 700 14px/1.3 var(--wd-sans);
+}
+.wd-footer__links a { display: inline-flex; align-items: center; min-height: 34px; padding: 0; font-weight: 600; }
+.wd-footer__credit {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 12px 0 0;
+  border: 0;
+  border-top: 1px solid rgba(248, 204, 70, .5);
+  font-size: 13.5px;
+}
+.wd-footer__credit a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; }
+.wd-footer__credit img { display: block; width: 20px; height: 20px; }
+@media (pointer: coarse) { .wd-footer__links a { min-height: 44px; } }
+@media (max-width: 899px) {
+  .wd-footer { grid-template-columns: 1fr; padding-top: 26px; }
+  .wd-footer__links > nav:first-child { padding-left: 0; border-left: 0; }
+}
+@media (max-width: 599px) {
+  .wd-footer__links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wd-footer__links > nav { padding-left: 0; border-left: 0; }
+  .wd-footer__links > nav:last-child { grid-column: 1 / -1; flex-flow: row wrap; gap: 2px 18px; padding-top: 12px; border-top: 1px solid rgba(248, 204, 70, .4); }
+  .wd-footer__links > nav:last-child > .wd-footer__heading { flex-basis: 100%; }
+}
+
+.account-menu__destinations a[data-in-header] { display: none; }
+
+/* Published fields this layout has no place for stay in the page so the content system finds them. */
+.wd-keep { display: none !important; }
+
+@media print {
+  .wd-skip, .wd-utility, .wd-nav, .wd-bag, .wd-header .account-menu, .wd-footer__links, .wd-footer__credit, .wd-footer .copy-address { display: none !important; }
+  .wd-header { position: static; padding: 0 0 8px; border-bottom: 2px solid #000; background: none; box-shadow: none; }
+  .wd-brand { border-color: #000; }
+  .wd-footer { display: block; padding: 10px 0 0; border-top: 2px solid #000; background: none; box-shadow: none; color: #000; }
+  .wd-footer .footer-brand { display: none; }
+  .wd-footer__contact > p { color: #000; }
+}
+
+/* 3. Components */
+/* One display face for headings, one button shape, one panel edge. */
+.expansion-page :is(h1, h2, h3) {
+  color: var(--wd-maroon-deep);
+  font-family: var(--wd-serif);
+  font-weight: 400;
+  letter-spacing: -.015em;
+}
+.expansion-hero h1 { font-size: clamp(40px, 5.2vw, 70px); line-height: 1; letter-spacing: -.025em; }
+.expansion-panel > h2 { font-size: clamp(30px, 3.4vw, 44px); line-height: 1.05; }
+.organizer-brief h3 { font-size: clamp(24px, 2.4vw, 32px); line-height: 1.1; }
+.expansion-kicker { font: 700 13.5px/1.4 var(--wd-sans); letter-spacing: .06em; }
+.expansion-hero > p:not(.expansion-kicker) {
+  padding: 2px 0 2px 16px;
+  border: 0;
+  border-left: var(--wd-major) solid var(--wd-maroon);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font: 500 18px/1.45 var(--wd-sans);
+}
+.expansion-page :is(.expansion-primary, .expansion-secondary),
+.guest-journey-contact a {
+  box-sizing: border-box;
+  min-height: 46px;
+  padding: 8px 18px;
+  border: var(--wd-edge) solid var(--wd-maroon-deep);
+  border-radius: var(--wd-radius);
+  background: var(--wd-paper);
+  box-shadow: 0 2px 0 var(--wd-maroon);
+  color: var(--wd-maroon-deep);
+  font: 700 16px/1.2 var(--wd-sans);
+  letter-spacing: 0;
+  text-decoration: none;
+  text-transform: none;
+}
+.expansion-page .expansion-primary,
+.guest-journey-contact a:first-child { background: var(--wd-maroon-deep); color: var(--wd-gold); }
+.expansion-page .expansion-primary:hover,
+.guest-journey-contact a:first-child:hover { background: #4f1220; }
+.expansion-page .expansion-secondary:hover,
+.guest-journey-contact a:not(:first-child):hover { background: #fff; }
+.expansion-page :is(.expansion-primary, .expansion-secondary):active { box-shadow: none; transform: translateY(2px); }
+.expansion-page :is(.expansion-primary, .expansion-secondary):disabled { box-shadow: none; cursor: not-allowed; opacity: .55; transform: none; }
+.expansion-page :is(.expansion-primary, .expansion-secondary):focus-visible,
+.guest-journey-contact a:focus-visible { outline: var(--wd-focus); outline-offset: 2px; }
+.expansion-panel {
+  padding: clamp(18px, 2.6vw, 32px);
+  border: var(--wd-edge) solid var(--wd-maroon);
+  border-radius: var(--wd-radius-card);
+  background: var(--wd-card);
+  box-shadow: 0 3px 0 var(--wd-maroon);
+}
+.expansion-panel::before, .expansion-panel::after { content: none; }
+.expansion-form { background: none; }
+.expansion-form label, .expansion-form legend {
+  color: var(--wd-ink);
+  font: 700 15px/1.3 var(--wd-sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.expansion-form label > span { color: var(--wd-ink-soft); font-size: 14px; font-weight: 500; }
+.expansion-form :is(input, select, textarea) {
+  box-sizing: border-box;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: var(--wd-edge) solid #8a4850;
+  border-radius: var(--wd-radius);
+  background: #fff;
+  color: var(--wd-ink);
+  font: 400 16px/1.3 var(--wd-sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.expansion-form :is(input, select, textarea):focus-visible { border-color: var(--wd-maroon); outline: var(--wd-focus); outline-offset: 1px; }
+.group-planning-details { border: var(--wd-edge) solid #8a4850; border-radius: var(--wd-radius); background: var(--wd-paper); }
+.organizer-brief {
+  border: var(--wd-edge) solid var(--wd-maroon);
+  border-radius: var(--wd-radius-card);
+  background: var(--wd-cream);
+  box-shadow: none;
+}
+.organizer-brief textarea { border-radius: var(--wd-radius); }
+
+/* 4. Pages */
+/* Group lunch and catering reserved room for a phone bar these pages do not have. */
+.expansion-page { padding-bottom: 0; }
+
+/* Menu: the header section wraps the site header and the view switch; only the header sticks. */
+.wd-menu-top { display: contents; }
+.wd-viewbar {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 50px;
+  padding: 0 var(--wd-gutter);
+  border-bottom: var(--wd-edge) solid var(--wd-maroon);
+  background: var(--wd-soft);
+}
+.wd-views { display: flex; gap: 6px; margin: 0; padding: 0; border: 0; background: none; }
+.wd-views > .link {
+  display: inline-block;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 36px;
+  margin: 0;
+  padding: 0 14px;
+  border: var(--wd-edge) solid transparent;
+  border-radius: 18px;
+  background: none;
+  box-shadow: none;
+  color: var(--wd-maroon-deep);
+  font: 700 14.5px/32px var(--wd-sans);
+  letter-spacing: 0;
+  text-decoration: none;
+  text-transform: lowercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.wd-views > .link::first-letter { text-transform: uppercase; }
+.wd-views > .link:hover { border-color: var(--wd-maroon); background: var(--wd-paper); }
+.wd-views > .link[aria-pressed="true"] { border-color: var(--wd-maroon); background: var(--wd-maroon-deep); color: var(--wd-gold); }
+.wd-views > .link:focus-visible { outline: var(--wd-focus); outline-offset: 2px; }
+.wd-views .compare-count {
+  display: inline-block;
+  min-width: 20px;
+  margin: 0 0 0 4px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 10px;
+  background: var(--wd-maroon-deep);
+  color: var(--wd-gold);
+  font: 700 12.5px/20px var(--wd-sans);
+  text-align: center;
+  vertical-align: 1px;
+}
+/* The logo and the More menu already lead home, and the address is in the bar above the header. */
+.menu-page .menu-back { display: none; }
+.menu-page main > .order-strip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 18px;
+  box-sizing: border-box;
+  grid-column: 1 / -1;
+  justify-self: end;
+  width: fit-content;
+  max-width: 62vw;
+  min-height: 50px;
+  margin: -50px var(--wd-gutter) 0 auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.menu-page .order-strip > :is(.pickup-label, strong, span:not(.prep-pill)) { display: none; }
+.menu-page .order-strip .prep-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wd-ink);
+  font: 600 14.5px/1.2 var(--wd-sans);
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+}
+.menu-page .order-strip .text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wd-maroon-deep);
+  font: 700 14.5px/1.2 var(--wd-sans);
+  letter-spacing: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-transform: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+@media (max-width: 600px) {
+  .wd-viewbar { display: none; }
+  .menu-page main > .order-strip {
+    justify-content: space-between;
+    justify-self: stretch;
+    width: auto;
+    max-width: none;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 var(--wd-gutter);
+    border-bottom: var(--wd-edge) solid var(--wd-maroon);
+    background: var(--wd-soft);
+  }
+}
+
+/* The menu's content starts on the same left edge as the header. */
+.menu-page .menu-section { padding-inline: var(--wd-gutter); }
+
+/* Readable menu: same headings and edges as the rest of the site; the print rules in readable-menu.css are untouched. */
+@media screen {
+  [data-cms-page="readable-menu"] .intro { padding-block: clamp(22px, 3.2vw, 42px) clamp(18px, 2.4vw, 30px); row-gap: 14px; }
+  [data-cms-page="readable-menu"] .intro h1 { font: 400 clamp(44px, 5.6vw, 76px)/1 var(--wd-serif); letter-spacing: -.025em; }
+  [data-cms-page="readable-menu"] .intro .eyebrow,
+  [data-cms-page="readable-menu"] .categories > p { color: var(--wd-maroon-deep); font: 700 13.5px/1.4 var(--wd-sans); letter-spacing: .06em; }
+  [data-cms-page="readable-menu"] .intro-copy { font: 500 18px/1.45 var(--wd-sans); }
+  [data-cms-page="readable-menu"] .menu-notice { border: var(--wd-edge) solid var(--wd-maroon); border-radius: var(--wd-radius-card); background: var(--wd-card); }
+  [data-cms-page="readable-menu"] .menu-notice strong { color: var(--wd-maroon-deep); font: 400 22px/1.15 var(--wd-serif); text-transform: none; }
+  [data-cms-page="readable-menu"] .categories { padding-block: 18px; }
+  [data-cms-page="readable-menu"] .categories a {
+    min-height: 44px;
+    border: var(--wd-edge) solid var(--wd-maroon);
+    border-radius: var(--wd-radius);
+    background: var(--wd-paper);
+    box-shadow: 0 2px 0 var(--wd-maroon);
+    color: var(--wd-maroon-deep);
+    font: 700 15px/1.15 var(--wd-sans);
+  }
+  [data-cms-page="readable-menu"] .categories a:hover { background: #fff; }
+  [data-cms-page="readable-menu"] .menu-category { padding-block: 30px 36px; }
+  [data-cms-page="readable-menu"] .category-heading h2 { font: 400 clamp(34px, 4vw, 52px)/1.02 var(--wd-serif); letter-spacing: -.02em; }
+  [data-cms-page="readable-menu"] .category-heading > p { color: var(--wd-ink-soft); font: 600 13px/1.3 var(--wd-sans); }
+  [data-cms-page="readable-menu"] .item-heading strong { font: 700 15px/1.3 var(--wd-sans); font-variant-numeric: tabular-nums; }
+  [data-cms-page="readable-menu"] .menu-item .customize {
+    min-height: 44px;
+    border: var(--wd-edge) solid var(--wd-maroon);
+    border-radius: var(--wd-radius);
+    background: var(--wd-paper);
+    color: var(--wd-maroon-deep);
+    font: 700 13.5px/1.1 var(--wd-sans);
+  }
+}
+
+/* Editorial pages. The older house style swapped the brand yellow for a mustard that reads as brown on
+   maroon and made one button unreadable; every page now uses the one gold. */
+body { --yellow: #f8cc46; --boundary-gold: #f8cc46; }
+.deli-craft .guest-primary { border-color: var(--wd-gold); background: var(--wd-gold); color: var(--wd-maroon-deep); }
+.deli-craft .guest-primary:hover { background: #ffe07a; }
+:is([data-cms-page="visit"], [data-cms-page="story"]) main h1 {
+  font: 400 clamp(42px, 4.85vw, 70px)/.98 var(--wd-serif);
+  letter-spacing: -.025em;
+}
+:is([data-cms-page="visit"], [data-cms-page="story"]) main h2 {
+  font-family: var(--wd-serif);
+  font-size: clamp(30px, 3.35vw, 48px);
+  font-weight: 400;
+  letter-spacing: -.02em;
+  line-height: 1.04;
+}
+
+/* Menu components: the same edges, type and buttons as the rest of the site. */
+.menu-page :is(button, a).primary,
+.menu-page :is(button, a).secondary {
+  border: var(--wd-edge) solid var(--wd-maroon-deep);
+  border-radius: var(--wd-radius);
+  font-family: var(--wd-sans);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.menu-page :is(button, a).primary { background: var(--wd-maroon-deep); color: var(--wd-gold); }
+.menu-page :is(button, a).primary:hover { background: #4f1220; }
+.menu-page :is(button, a).secondary { background: var(--wd-paper); color: var(--wd-maroon-deep); }
+.menu-page :is(button, a).secondary:hover { background: #fff; }
+.menu-page :is(button, a):is(.primary, .secondary):disabled { cursor: not-allowed; opacity: .55; }
+.menu-page .product .tag { color: var(--wd-maroon-deep); font: 700 12.5px/1.3 var(--wd-sans); }
+.menu-page .active-filters span,
+.menu-page .active-filters button {
+  min-height: 32px;
+  padding: 4px 11px;
+  border: 1px solid var(--wd-maroon);
+  border-radius: 16px;
+  background: var(--wd-banner-soft);
+  color: var(--wd-ink);
+  font: 600 13.5px/1.2 var(--wd-sans);
+}
+.menu-page .active-filters button { background: var(--wd-paper); color: var(--wd-maroon-deep); font-weight: 700; }
+.menu-page .menu-more {
+  border: var(--wd-edge) solid var(--wd-maroon);
+  border-radius: var(--wd-radius-card);
+  background: var(--wd-soft);
+}
+.menu-page .menu-more p { font: 600 14.5px/1.3 var(--wd-sans); letter-spacing: 0; text-transform: none; }
+.menu-page .empty-state h3 { color: var(--wd-maroon-deep); font: 400 30px/1.1 var(--wd-serif); }
+.menu-page .bag-panel {
+  border: var(--wd-edge) solid var(--wd-maroon);
+  border-top-width: 6px;
+  border-radius: var(--wd-radius-card);
+  background: var(--wd-card);
+}
+.menu-page .bag-top h2 { color: var(--wd-maroon-deep); font: 400 28px/1.1 var(--wd-serif); }
+.menu-page .bag-top span,
+.menu-page .bag-meta { font-family: var(--wd-sans); letter-spacing: 0; text-transform: none; }
+.menu-page .bag-top span { font-size: 13px; font-weight: 600; }
+.menu-page .bag-meta { border-top-width: var(--wd-edge); font-size: 13.5px; font-weight: 600; }
+/* The whole order panel stays inside the window, so its total and its ordering link are always reachable. */
+@media (min-width: 601px) {
+  .menu-page .bag-panel { top: 129px; max-height: calc(100vh - 141px); overflow-y: auto; overscroll-behavior: contain; }
+}
+.menu-page #compare-tray {
+  border: var(--wd-edge) solid var(--wd-maroon);
+  border-radius: var(--wd-radius-card);
+  background: var(--wd-card);
+  box-shadow: 0 3px 0 var(--wd-maroon), 0 12px 28px rgba(25, 29, 24, .22);
+}
+.menu-page #dialog {
+  border: var(--wd-edge) solid var(--wd-maroon);
+  border-radius: 12px;
+  box-shadow: 0 4px 0 var(--wd-maroon), 0 24px 60px rgba(25, 29, 24, .35);
+}
+.menu-page #dialog:focus-visible { outline: 3px solid var(--wd-maroon); outline-offset: -6px; }
+.menu-page #dialog .eyebrow { font: 700 12px/1.35 var(--wd-sans); letter-spacing: .06em; }
+.menu-page #dialog .detail-meta strong { font: 700 18px/1.2 var(--wd-sans); font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) { .menu-page #dialog { border-radius: 12px 12px 0 0; } }
+
+/* Home: the honors list starts on the same edge as the story above it, in the display face. */
+.home-counter-page .guest-story,
+.home-counter-page .guest-story + .recognition-strip { padding-inline: var(--wd-gutter); }
+.guest-story + .recognition-strip > a > strong { font: 400 23px/1.15 var(--wd-serif); letter-spacing: 0; text-transform: none; }
+.recognition-strip .home-awards-title { font: 700 13px/1.3 var(--wd-sans); letter-spacing: .06em; text-transform: uppercase; }
+
+/* Visit: the storefront photo ends on the page's right edge instead of floating short of it. */
+@media (min-width: 901px) {
+  .visit-intro { grid-template-columns: minmax(300px, 420px) minmax(0, 760px); justify-content: space-between; }
+}
+
+/* Forms: fields in one row line up whether or not a label carries a hint, and every field is one height. */
+.expansion-form .form-grid > label { align-content: end; }
+.expansion-form :is(input:not([type="checkbox"], [type="radio"]), select) { box-sizing: border-box; height: 46px; min-height: 46px; }
+/* The brief grows to show all of its text instead of cutting the last lines off. */
+.organizer-brief textarea { field-sizing: content; min-height: 12em; max-height: none; overflow: auto; }
+.deli-storefront figcaption { font: 700 13px/1.35 var(--wd-sans); letter-spacing: .08em; }
+.visit-intro .guest-actions { align-items: center; }
+
+/* Menu: food sooner. On a phone the address bar and the intro line give way to the list (both are in the
+   footer and the Visit tab); on a wide screen the pickup tools and the intro share one row. */
+@media (max-width: 600px) {
+  .menu-page .wd-utility,
+  .menu-page .menu-intro { display: none; }
+}
+@media (min-width: 901px) {
+  .menu-page #menu.menu-section { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 22px; align-items: center; }
+  .menu-page #menu.menu-section > * { grid-column: 1 / -1; min-width: 0; }
+  .menu-page #menu.menu-section > #lunch-strip { grid-column: 1; }
+  .menu-page #menu.menu-section > .menu-intro { grid-column: 2; justify-content: flex-end; margin-block: 0; font-size: 0; }
+  .menu-page #menu.menu-section > .menu-intro a { font-size: 14.5px; }
+}
+/* Wide screens: title, pickup tools, the printable-menu link and search in a single row. */
+@media (min-width: 1160px) {
+  .menu-page #menu.menu-section #catalogue-count { white-space: nowrap; }
+  /* The second column is the lunch-tools row a script adds; it is held open at that row's width from the start. */
+  .menu-page #menu.menu-section { grid-template-columns: auto minmax(450px, auto) minmax(0, 1fr) minmax(220px, 300px); }
+  .menu-page #menu.menu-section > .section-heading { display: contents; }
+  .menu-page #menu.menu-section > .section-heading > * { grid-row: 1; min-width: 0; }
+  .menu-page #menu.menu-section > .section-heading > :first-child { grid-column: 1; }
+  .menu-page #menu.menu-section > .section-heading > .search { grid-column: 4; }
+  .menu-page #menu.menu-section > #lunch-strip { grid-row: 1; grid-column: 2; }
+  .menu-page #menu.menu-section > .menu-intro { grid-row: 1; grid-column: 3; }
+  .menu-page #menu.menu-section > .menu-intro a { white-space: nowrap; }
+}
+/* Between those widths the row has no room for the printable-menu link; it stays in the footer. */
+@media (min-width: 1160px) and (max-width: 1339px) {
+  .menu-page #menu.menu-section > .menu-intro { display: none; }
+}
+/* Very short phones: the hours line gives its row to the list (hours are one tap away on Visit). */
+@media (max-width: 600px) and (max-height: 620px) {
+  .menu-page main > .order-strip { display: none; }
+}
+.menu-page #dialog .category-grid button[aria-pressed="true"] { background: var(--wd-maroon-deep); color: var(--wd-gold); }
+
+/* Loading: keep the page from jumping when the menu arrives.
+   The product area holds a screen of height while it is busy, so the footer is never on screen and then thrown
+   down the page, and the category list holds the height it will have. */
+.menu-page #products[aria-busy="true"] { min-height: 100vh; }
+@media (min-width: 601px) {
+  .menu-page .category-row:empty { min-height: min(580px, calc(100dvh - 295px)); }
+}
+
+/* One scale for section titles and one primary button across the home, visit and story pages. The home titles
+   ran 47.5, 49 and 65px; the button had four sizes and both square and rounded corners. The home hero keeps
+   its own compact buttons. */
+.home-counter-page main :is(#counter-title, #film-title, #roots-title, #stop-title) {
+  font-family: var(--wd-serif);
+  font-size: clamp(30px, 3.35vw, 48px);
+  font-weight: 400;
+  letter-spacing: -.02em;
+  line-height: 1.04;
+}
+:is([data-cms-page="visit"], [data-cms-page="story"]) main .guest-primary,
+.home-counter-page .guest-last-stop .guest-primary {
+  box-sizing: border-box;
+  min-height: 46px;
+  padding: 8px 18px;
+  border-width: var(--wd-edge);
+  border-style: solid;
+  border-radius: var(--wd-radius);
+  font: 700 16px/1.2 var(--wd-sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Order lines. Each line was a 270px box-in-a-box with stacked controls, so two items pushed the total and the
+   order link off a laptop screen. Lines are now ruled rows: name and price, choices, then one row of controls. */
+.menu-page .cart-row {
+  margin: 0;
+  padding: 12px 0 10px;
+  border: 0;
+  border-bottom: 1px solid var(--wd-rule);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.menu-page .cart-row .row-title { align-items: baseline; gap: 12px; margin: 0; padding: 0; border: 0; font: 700 16px/1.25 var(--wd-sans); }
+.menu-page .cart-row .row-title > span:last-child {
+  font: 700 15px/1.25 var(--wd-sans);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.menu-page .cart-row .row-title small { font: 600 13px/1.3 var(--wd-sans); }
+.menu-page .cart-row > p {
+  margin: 4px 0 0;
+  padding: 0;
+  border: 0;
+  color: #4a4138;
+  font: 500 14px/1.4 var(--wd-sans);
+}
+.menu-page .cart-row .cart-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin: 8px 0 0;
+  padding: 0;
+  border: 0;
+}
+.menu-page .cart-row .quantity {
+  display: inline-grid;
+  grid-template-columns: 40px 34px 40px;
+  align-items: center;
+  width: auto;
+  height: 40px;
+  margin: 0;
+  border: var(--wd-edge) solid var(--wd-maroon);
+  border-radius: var(--wd-radius);
+  background: var(--wd-paper);
+}
+.menu-page .cart-row .quantity button {
+  width: 40px;
+  height: 36px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wd-maroon-deep);
+  font: 700 18px/1 var(--wd-sans);
+}
+.menu-page .cart-row .quantity button:disabled { opacity: .4; }
+.menu-page .cart-row .quantity span { text-align: center; font: 700 15px/1 var(--wd-sans); font-variant-numeric: tabular-nums; }
+.menu-page .cart-row .cart-edit-actions { display: flex; flex: 0 1 auto; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 0 12px; margin: 0; padding: 0; }
+.menu-page .cart-row .cart-edit-actions button {
+  flex: 0 0 auto;
+  width: auto;
+  min-height: 40px;
+  padding: 0 1px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  box-shadow: none;
+  color: var(--wd-maroon-deep);
+  font: 700 13.5px/1.2 var(--wd-sans);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.menu-page .cart-row .cart-edit-actions button:hover { text-decoration-thickness: 2px; }
+.menu-page .cart-row :is(.quantity, .cart-edit-actions) button:focus-visible { outline: var(--wd-focus); outline-offset: 1px; }
+.menu-page :is(.bag-panel, #dialog) .money-row { font-family: var(--wd-sans); letter-spacing: 0; text-transform: none; }
+.menu-page :is(.bag-panel, #dialog) .money-row span { font-size: 14.5px; font-weight: 600; }
+.menu-page :is(.bag-panel, #dialog) .money-row strong { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* The way out of the panel stays in reach however long the order is. */
+@media (min-width: 601px) {
+  .menu-page .bag-panel > :is(a, button).primary.full {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    justify-content: center;
+    padding-inline: 8px;
+    font-size: 14.5px;
+    text-align: center;
+    box-shadow: 0 -12px 10px -6px var(--wd-card), 0 26px 0 0 var(--wd-card);
+  }
+}
+@media (max-width: 600px) {
+  .menu-page .cart-row .quantity { grid-template-columns: 44px 34px 44px; height: 44px; }
+  .menu-page .cart-row .quantity button { width: 44px; height: 40px; }
+  .menu-page .cart-row .cart-edit-actions button { min-height: 44px; }
+}
+
+/* Item sheet: the option summaries and the quantity control use the site's type and edges, not a monospace
+   ticket face and a square box. */
+.menu-page #dialog[data-view="product"] summary :is(small, [data-group-count]) { font-family: var(--wd-sans); letter-spacing: 0; }
+.menu-page #dialog .modal-bottom .quantity {
+  border: var(--wd-edge) solid var(--wd-maroon);
+  border-radius: var(--wd-radius);
+  background: var(--wd-paper);
+  overflow: hidden;
+}
+.menu-page #dialog .modal-bottom .quantity :is(button, span) { font-family: var(--wd-sans); font-weight: 700; }
+/* One scroller. Each open group used to scroll inside its own 350-410px window (the toppings list is seven
+   phone screens tall in there); the sheet now scrolls as a whole. */
+.menu-page #dialog[data-view="product"] .customization-options { max-height: none; overflow: visible; }
+.menu-page #dialog[data-view="product"] .customization-options small { font-family: var(--wd-sans); letter-spacing: 0; }
+
+/* Phone cards showed two lines of a description; three keeps most ingredient lists readable. The empty order
+   box loses its second frame. */
+@media (max-width: 600px) { .menu-page .products .product-copy p { -webkit-line-clamp: 3; } }
+.menu-page .empty-bag { padding: 18px 0 8px; border: 0; background: none; }
+
+/* The two app links lead to preview pages, not store listings; the footer says so. */
+.wd-footer__apps { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; }
+.wd-footer__apps-label { flex-basis: 100%; margin-top: 6px; font-size: 12.5px; font-weight: 700; letter-spacing: .04em; opacity: .8; text-transform: uppercase; }
+
+/* Before the scripts run. The page arrives with the menu tools and the delivery list open (so they work without
+   scripting) and the scripts then shut them on smaller screens, which made the whole list jump after first
+   paint. Where scripting is on, start in the state the scripts are about to set. */
+@media (scripting: enabled) and (max-width: 600px) {
+  .menu-page details.menu-tools:not([data-ready]) > .menu-tools-body { display: none; }
+}
+@media (scripting: enabled) and (max-width: 900px) {
+  /* The slot for the lunch-tools row, which a script adds under the heading. */
+  .menu-page #menu.menu-section:not(:has(> #lunch-strip)) > .section-heading { margin-bottom: 62px; }
+}
+@media (scripting: enabled) and (min-width: 901px) and (max-width: 1159px) {
+  /* Here that row shares a line with the printable-menu link; the line is held at the row's height. */
+  .menu-page #menu.menu-section:not(:has(> #lunch-strip)) > .menu-intro { min-height: 62px; }
+}
+
+/* The menu section sat in a grid with auto margins, so it was only as wide as its content and widened twice
+   while the page loaded (1352, 1431, then 1440px on a laptop), dragging everything sideways. */
+.menu-page main > .menu-section { width: 100%; }
+
+/* The More button is added by a script. Its place in the header is held from the first paint, so the links
+   beside it do not shrink and slide when it arrives. */
+@media (scripting: enabled) {
+  .wd-header:not(:has(> .account-menu))::after { content: ""; flex: 0 0 91px; }
+  @media (max-width: 699px) { .wd-header:not(:has(> .account-menu))::after { flex-basis: 85px; } }
+  @media (max-width: 359px) { .wd-header:not(:has(> .account-menu))::after { flex-basis: 41px; } }
+}
+
+/* Printing the readable menu: categories follow one another instead of each starting a new sheet (21 Letter
+   pages for 20 categories), and a category heading is never left alone at the foot of a page. */
+@media print {
+  [data-cms-page="readable-menu"] .menu-category { break-before: auto; }
+  [data-cms-page="readable-menu"] .category-heading { break-after: avoid; }
+}
+
+/* Card prices dropped to 11px between phone and laptop widths; they stay at the size used everywhere else. */
+.menu-page .products .product .price { font-size: 14px; }
+
+/* Between phone and laptop widths the order bar is fixed to the bottom edge once the order has an item.
+   The footer grows by the bar's height so its last line is not left underneath it. */
+@media (min-width: 601px) and (max-width: 850px) {
+  .menu-page:has(#mobile-bag:not([hidden])) .wd-footer { padding-bottom: 92px; }
+}
+
+/* iOS Safari draws the ↗ on links as a colour emoji when the font stack has no system face to take the glyph from
+   (seen on an iPhone simulator, iOS 26.5: "Share recipe" in the item sheet). The older stylesheets' text stack was
+   "DM Sans", Arial, sans-serif; it now ends in the system face, as the newer one does. */
+/* Set on body: the content script writes --sans on the html element itself, which a rule on :root cannot outrank. */
+body { --sans: var(--wd-sans); }
+html { font-variant-emoji: text; }
+
+/* From 360 to 389px the menu header (logo, order button, More) was up to 5px wider than the screen.
+   The More button drops its word there, as it already did below 360px; its name stays for screen readers. */
+@media (max-width: 374px) {
+  .wd-header--bag .account-menu__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (scripting: enabled) and (max-width: 374px) {
+  .wd-header--bag:not(:has(> .account-menu))::after { flex-basis: 41px; }
+}
+
+/* Without scripts there is no More menu, so every header link is shown and the row wraps. */
+@media (scripting: none) {
+  .wd-header { flex-wrap: wrap; }
+  .wd-header .wd-nav, .wd-header--bag .wd-nav { display: flex; flex: 1 1 100%; flex-wrap: wrap; margin-left: 0; }
+  .wd-header .wd-nav > a:nth-child(n) { display: flex; }
+}
+
+/* The pinned order link's lower shadow hid the top of the row of actions beneath it. */
+.menu-page .bag-panel > .lunch-actions { position: relative; z-index: 2; }
+
+/* 601 to 699px: the hours line sat over the end of the Compare button; it takes its own line there. */
+@media (min-width: 601px) and (max-width: 699px) {
+  .menu-page main > .order-strip { margin-top: 0; }
+}

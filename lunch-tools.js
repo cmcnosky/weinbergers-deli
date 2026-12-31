@@ -54,8 +54,19 @@ window.LunchTools=(()=>{
   if(checkoutAttempt&&!checkoutAttempt.body)saveCheckoutAttempt(null);
   renderBag();updateBar();
  }
+ // With no target saved, start on a time that can still be chosen. Noon today used to be the default at every
+ // hour, so from noon on the sheet opened on "That time has passed" with its button disabled.
+ function firstChoice(){
+  const now=wall(),day=today(),within=(date,time)=>schedule(date).some(([a,b])=>a<=time&&time<b);
+  if(day+'T12:00'>now&&within(day,'12:00'))return [day,'12:00'];
+  const [h,m]=now.slice(11).split(':').map(Number),soon=Math.ceil((h*60+m+30)/15)*15;
+  const time=String(Math.floor(soon/60)).padStart(2,'0')+':'+String(soon%60).padStart(2,'0');
+  if(soon<1440&&within(day,time))return [day,time];
+  const next=nextDay(day);
+  return [next,within(next,'12:00')?'12:00':schedule(next)[0]?.[0]||'12:00'];
+ }
  function planner(){
-  const d=target().slice(0,10)||today(),t=target().slice(-5)||'12:00';
+  const [d,t]=target()?[target().slice(0,10),target().slice(-5)]:firstChoice();
   planReturn=dialog.open&&['bag','checkout'].includes(dialog.dataset.view);
   open(`<div class="modal-pad lunch-sheet">${head('I need lunch by')}<p>Choose a pickup deadline in Grapevine time.</p><form id="lunch-plan"><div class="lunch-fields"><label>Day<select name="day">${[today(),nextDay(today())].map(date=>`<option value="${date}" ${date===d?'selected':''}>${date===today()?'Today':'Tomorrow'}</option>`).join('')}</select></label><label>Time<input required type="time" name="time" value="${esc(t)}"></label></div><p id="plan-hours"></p><p id="plan-note" role="status"></p><button class="primary full" type="submit">Use this target</button>${target()?'<button type="button" class="text-link" data-lunch="clear">Clear target</button>':''}</form><p class="fine">${live()?'We check the whole bag against the kitchen’s pickup windows. Checkout confirms the time.':'This saves your target on this device. Confirm availability with the deli before you head over.'}</p>${phone} · <a href="visit.html#hours">Hours &amp; directions</a></div>`,'lunch-plan');
   const form=$('#lunch-plan');
@@ -112,6 +123,7 @@ window.LunchTools=(()=>{
   service=response.ordering||{};menuVerified=!response.connection_error&&response.source!=='bundled';
   targetValue=read(key,'');
   if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(targetValue)||targetValue.slice(0,10)>nextDay(today()))targetValue='';
+  document.querySelectorAll('#lunch-strip button[data-waiting]').forEach(button=>{button.disabled=false;delete button.dataset.waiting});
   mount();updateBar();
   if(!live()&&!window.Deli?.checkoutAvailable){
    $('#prep-label').textContent=hoursText();
@@ -131,7 +143,7 @@ window.LunchTools=(()=>{
  function guest(){
   const visit=document.querySelector('#hours h2');
   if(visit)visit.insertAdjacentHTML('afterend',`<div class="week-hours">${days.map((day,i)=>`<div ${i===weekday(today())?'aria-current="date"':''}><strong>${day}</strong><span>${showHours(regularHours(i))}</span></div>`).join('')}<small>Regular hours · <a href="https://weinbergersdeli.com/">Check with the deli</a> for holiday changes.</small></div>`);
-  const home=document.querySelector('.guest-header');
+  const home=document.querySelector('.home-counter-page .wd-header, .guest-header');
   if(!home||visit)return;
   home.insertAdjacentHTML('afterend','<nav id="lunch-strip" class="home-hours" aria-label="Hours and pickup"><a href="visit.html#hours" data-hours></a><a href="menu.html?plan=1">Plan pickup</a><a href="menu.html?counter=1">Counter menu</a></nav>');
   updateBar();setInterval(updateBar,60000);
@@ -342,5 +354,11 @@ window.LunchTools=(()=>{
    case 'remind':return reminder();
   }
  });
- return {target,targetLabel,updateBar,menuReady,arrive,sharedRecipe,recipeLink,pickSlots,windows,bagActions,savedMarkup,repeat,stock,delay};
+ // The planning row does not depend on the menu, so it goes on the page as soon as the page is parsed. Arriving
+  // with the menu, it pushed the whole list down a row a second or two after the page first appeared.
+  // Drawn before the menu arrives so the page does not jump; its buttons wait for the menu, because the sheets they open need it.
+  const mountEarly=()=>{if(document.querySelector('#menu > .section-heading')&&!document.getElementById('lunch-strip'))try{targetValue=read(key,'');if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(targetValue)||targetValue.slice(0,10)>nextDay(today()))targetValue='';mount();updateBar();document.querySelectorAll('#lunch-strip button:not([disabled])').forEach(button=>{button.disabled=true;button.dataset.waiting=''})}catch{}};
+  // Deferred scripts run before DOMContentLoaded; waiting for it means the page's other scripts (and their helpers) exist.
+  if(document.readyState==='complete')mountEarly();else document.addEventListener('DOMContentLoaded',mountEarly,{once:true});
+  return {target,targetLabel,updateBar,menuReady,arrive,sharedRecipe,recipeLink,pickSlots,windows,bagActions,savedMarkup,repeat,stock,delay};
 })();

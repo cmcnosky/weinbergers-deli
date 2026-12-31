@@ -1,3 +1,4 @@
+@layer legacy {
 .phone-editorial .native-web-menu{display:inline-flex;align-items:center;min-height:44px;margin-inline:12px;font-weight:700;color:var(--red);text-underline-offset:.2em}
 .phone-display.native-guide .phone-cover-photo{display:none}
 .phone-display.native-guide .interactive-ordering{display:block;width:min(100%,410px);height:clamp(395px,72svh,730px);margin:0 auto;border:3px solid var(--red);border-radius:5px;background:var(--paper)}
@@ -25,4 +26,5 @@
     margin-top: 8px;
   }
   body.phone-page .phone-editorial > a:not(.primary):hover { background: #ffedb2; }
+}
 }

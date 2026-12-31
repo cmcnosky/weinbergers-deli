@@ -1,3 +1,4 @@
+@layer legacy {
 /* The yellow and maroon come from the deli sign. Broad reading areas use menu paper. */
 :root {
   --display: Georgia, 'Times New Roman', serif;
@@ -111,4 +112,5 @@ html .guest-page .recognition-strip :is(strong,span) { color:var(--red); }
   }
   .guest-header nav > a { display:flex; align-items:center; justify-content:center; min-height:44px; }
   .guest-header nav > .guest-order { display:none; }
+}
 }

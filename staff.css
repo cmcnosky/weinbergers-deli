@@ -1,3 +1,4 @@
+@layer legacy {
 .staff-body {
   --staff-bg: #f9f9f5;
   --staff-ink: #181a17;
@@ -1254,3 +1255,4 @@
 #ingredient-outage-form .info-line{font-size:1rem;line-height:1.45}
 #ingredient-outage-form .stock-impact ul{max-height:11rem;overflow:auto}
 #ingredient-outage-form .primary{font-size:1rem}
+}

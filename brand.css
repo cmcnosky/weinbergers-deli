@@ -1,3 +1,4 @@
+@layer legacy {
 /* Weinberger's: the original mark, Chicago roots, and a clear deli counter menu. */
 :root{--cream:#f5f1e8;--paper:#fffcf5;--line:#631723}
 body{background:var(--yellow)}
@@ -88,3 +89,4 @@ body{background:var(--yellow)}
 .phone-shell{background:var(--line);border-color:var(--line)}
 .bag-pill #bag-count{border-left-color:var(--yellow)}
 #toast{border-color:var(--yellow)}
+}

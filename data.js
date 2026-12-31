@@ -69,7 +69,9 @@ window.Deli = (() => {
     const headers = {Accept: raw ? 'text/csv, application/json' : 'application/json'};
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     if (token) headers.Authorization = 'Bearer ' + token;
-    if (menuConditional && menuETag && cachedMenu) headers['If-None-Match'] = menuETag;
+    // The menu service sends a weak ETag (W/"…") but only answers 304 when the validator comes back without the
+    // W/ prefix; sent as received, every check re-downloads the whole menu.
+    if (menuConditional && menuETag && cachedMenu) headers['If-None-Match'] = menuETag.replace(/^W\//, '');
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15000);
     let response;

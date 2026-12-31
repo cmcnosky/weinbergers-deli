@@ -1,3 +1,4 @@
+@layer legacy {
 /* Keep the return visit to one compact row. */
 #lunch-shortcut {
   --wine: #68162a;
@@ -74,3 +75,4 @@
 #dialog .copy-lunch + .bag-meta { margin-top: 10px }
 #dialog .copy-lunch p:empty { display:none }
 #dialog .cart-row .row-title span:first-child { min-width:0 }
+}

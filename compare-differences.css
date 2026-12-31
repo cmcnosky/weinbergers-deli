@@ -1,3 +1,4 @@
+@layer legacy {
 dialog[data-view="compare"] .comparison-choice-name {
   display: block;
   width: 100%;
@@ -141,4 +142,5 @@ dialog[data-view="compare"] .comparison-caveat {
   dialog[data-view="compare"] .comparison-card > .primary {
     margin: 11px 0 12px;
   }
+}
 }

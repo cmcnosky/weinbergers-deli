@@ -12,8 +12,8 @@
   host.setAttribute('role', 'navigation');
   host.className = 'account-menu';
   host.setAttribute('aria-label', 'Site and account');
-  host.innerHTML = `<button class="account-menu__toggle" type="button" aria-label="More pages and account" aria-expanded="false" aria-controls="account-menu-panel"><span class="account-menu__icon" aria-hidden="true"></span><span class="account-menu__label">More</span></button><div class="account-menu__panel" id="account-menu-panel" hidden><strong class="account-menu__heading">Weinberger’s Deli</strong><a href="index.html">Home</a><div class="account-menu__destinations"><a href="menu.html">Menu &amp; order</a><a href="group.html">Group lunch</a><a href="catering.html">Catering</a><a href="visit.html">Visit &amp; hours</a><a href="story.html">Our story</a><a href="menu.html?saved=1">Saved</a><a href="menu.html#orders">Orders</a></div><a data-account-login href="login.html">Log in</a></div>`;
-  const header = document.querySelector('.guest-header, .expansion-header, .phone-masthead, .menu-page .header, [data-cms-page="readable-menu"] .site-header, .ordering-app .header');
+  host.innerHTML = `<button class="account-menu__toggle" type="button" aria-label="More pages and account" aria-expanded="false" aria-controls="account-menu-panel"><span class="account-menu__icon" aria-hidden="true"></span><span class="account-menu__label">More</span></button><div class="account-menu__panel" id="account-menu-panel" hidden><strong class="account-menu__heading">Weinberger’s Deli</strong><a href="index.html">Home</a><div class="account-menu__destinations"><a href="menu.html">Menu &amp; order</a><a href="group.html">Group lunch</a><a href="catering.html">Catering</a><a href="visit.html">Visit &amp; hours</a><a href="story.html">Our story</a><a href="menu.html?saved=1">Saved</a><a href="menu.html#orders">Orders</a></div><a data-account-login href="login.html">Staff sign-in</a></div>`;
+  const header = document.querySelector('.wd-header, .guest-header, .expansion-header, .phone-masthead, .menu-page .header, [data-cms-page="readable-menu"] .site-header, .ordering-app .header');
   if (header) {
     header.append(host);
   } else {
@@ -61,7 +61,7 @@
   }
   function syncHeader(content) {
     syncDestinations(content);
-    if (!header?.matches('.guest-header, .expansion-header')) return;
+    if (!header?.matches('.wd-header, .guest-header, .expansion-header')) return;
     const destinations = new Set(Array.from(host.querySelectorAll('.account-menu__destinations a'), link => link.href));
     const navLinks = header.querySelectorAll(':scope > nav > a');
     for (const link of navLinks) {
@@ -76,8 +76,14 @@
   const setOpen = open => {
     toggle.setAttribute('aria-expanded', String(open));
     panel.hidden = !open;
-    if (open) markCurrentPage();
+    if (open) { markCurrentPage(); markShown(); }
   };
+  // A destination that is showing as a link in the header is not repeated in the menu.
+  function markShown() {
+    const shown = new Set(Array.from(header?.querySelectorAll(':scope > nav > a') || [])
+      .filter(link => link.getClientRects().length).map(link => link.href));
+    for (const link of host.querySelectorAll('.account-menu__destinations a')) link.toggleAttribute('data-in-header', shown.has(link.href));
+  }
   toggle.addEventListener('click', () => setOpen(panel.hidden));
   host.addEventListener('focusout', event => {
     if (event.relatedTarget && !host.contains(event.relatedTarget)) setOpen(false);

@@ -1,3 +1,4 @@
+@layer legacy {
 /* Guest experience. The deli sign and food stay recognizable without turning
    the entire page into a yellow sign or putting a red box around each control. */
 @media screen {
@@ -359,4 +360,5 @@
   .menu-page .menu-section .menu-intro { font-size: .875rem; margin-block: 9px 4px; }
   .menu-page .menu-section .menu-tools-summary > span { font-size: 1rem; }
   .menu-page .menu-section .results-line { border-bottom-width: 1px; border-bottom-color: var(--deli-rule); }
+}
 }

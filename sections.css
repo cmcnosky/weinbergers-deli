@@ -1,3 +1,4 @@
+@layer legacy {
 /* Shared screen rules. Keep one continuous line where two panels touch.
    Gold on the dark sign, maroon on the paper and the yellow counter. */
 @media screen {
@@ -1939,4 +1940,5 @@
   body:is(.menu-page,.embedded) .menu-section .products .product-main:is(:hover,:focus-visible) .price b {
     background-color: var(--rule-ink); color: #fff4ce;
   }
+}
 }

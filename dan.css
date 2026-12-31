@@ -1,3 +1,4 @@
+@layer legacy {
 :root {
   --yellow: #f8cc46;
   --maroon: #631723;
@@ -1713,4 +1714,7 @@ h1 {
     bottom: 16px;
     font-size: 28px;
   }
+}
+.cleargrain-credit{color:inherit;font-size:.875rem;text-decoration:underline;text-underline-offset:.16em}
+.cleargrain-credit img{display:inline-block;width:20px;height:20px;max-width:none;vertical-align:middle;margin-inline-end:.4em;border-radius:4px}
 }

@@ -1,3 +1,4 @@
+@layer legacy {
 .decision-intro, .decision-offer, .decision-review, .decision-estimate, .decision-details, .decision-next { max-width: 1500px; margin: auto; border-bottom: 8px solid var(--maroon); }
 .decision-intro, .decision-offer, .decision-estimate { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); }
 .decision-lead, .decision-review, .decision-estimate, .decision-details, .decision-next, .decision-offer { padding: clamp(26px, 4vw, 62px) clamp(18px, 5.5vw, 82px); }
@@ -54,3 +55,4 @@
  .decision-disclosure > .section { margin-inline: calc(-1 * clamp(18px, 5.5vw, 82px)); border-inline: none; }
 }
 @media print { .decision-photo, #fee-estimator, .account-menu { display: none; } }
+}

@@ -1,3 +1,4 @@
+@layer legacy {
 /* Menu discovery and comparison: the restaurant's artwork, clear choices, no invented claims. */
 .brand img{width:142px;height:auto;aspect-ratio:2048/1127;object-fit:contain}
 .brand>span{width:95px;font-size:9px;line-height:1.6}
@@ -171,4 +172,5 @@ dialog[data-view=product]{width:720px}
  .customization-group>summary strong{white-space:normal;text-align:right;max-width:75px}
  .customization-options{grid-template-columns:1fr;max-height:410px;padding-inline:10px}
  .option-label .price-pending{max-width:105px}
+}
 }

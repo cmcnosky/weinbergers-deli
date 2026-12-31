@@ -1,3 +1,4 @@
+@layer legacy {
 /* A short counter consultation beside the existing catalog search. */
 .finder-launch { margin-top: 8px; max-width: 34rem; }
 .finder-launch > summary, .sandwich-finder > summary {
@@ -62,4 +63,5 @@
   .finder-controls { grid-template-columns: 1fr; }
   .sandwich-finder[open] > summary small { display: none; }
   .sandwich-finder[open] > summary::after { margin-left: auto; }
+}
 }

@@ -1,3 +1,4 @@
+@layer legacy {
 /* Merchant order destinations, separate from the local menu and checkout state. */
 @media screen {
   .deli-order-options {
@@ -57,4 +58,5 @@
     border-block-end: 1px solid var(--deli-rule, #dfcda9);
   }
   .deli-home-order-link a { gap: .5rem; }
+}
 }

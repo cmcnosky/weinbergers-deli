@@ -1,3 +1,4 @@
+@layer legacy {
 :root{color-scheme:light;font:17px/1.55 "DM Sans",system-ui,sans-serif;color:#241b17;background:#f8f1de}
 *{box-sizing:border-box}
 body{margin:0;border-top:6px solid #64192a}
@@ -12,3 +13,4 @@ a:focus-visible,summary:focus-visible{outline:3px solid #07588b;outline-offset:4
 .devices a+a{background:#efc557;color:#421522}
 details{border-top:2px solid #64192a;padding-top:.8rem;margin-top:1.6rem}
 summary{cursor:pointer;font-weight:700}
+}

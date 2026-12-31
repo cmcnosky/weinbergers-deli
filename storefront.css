@@ -1,3 +1,4 @@
+@layer legacy {
 /* The real storefront helps first-time visitors recognize the deli. */
 .deli-storefront { grid-column: 1 / -1; margin: 14px 0 0; min-width: 0; border: var(--panel-rule); background: var(--red); }
 .deli-storefront img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: 50% 62%; }
@@ -12,4 +13,5 @@
   .home-storefront { grid-column: 1; grid-row: auto; }
   .deli-storefront img { aspect-ratio: 4 / 3; object-fit: contain; }
   .deli-storefront figcaption { padding: 14px; }
+}
 }

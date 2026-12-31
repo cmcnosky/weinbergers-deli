@@ -6,7 +6,7 @@
     if (text) node.textContent = text;
     return node;
   };
-  const locationLink = document.querySelector('.guest-utility > a');
+  const locationLink = document.querySelector('.wd-utility > a, .guest-utility > a');
   function compactAddress() {
     const label = locationLink?.textContent.trim() || '';
     if (!/^601 S Main St\. · Grapevine, Texas(?: [→↗])?$/.test(label) || locationLink.children.length) return;
@@ -16,7 +16,7 @@
   compactAddress();
   window.addEventListener('weinbergers-content', compactAddress);
 
-  for (const address of document.querySelectorAll('.deli-footer-contact p, .visit-address')) {
+  for (const address of document.querySelectorAll('.wd-footer__contact p, .deli-footer-contact p, .visit-address')) {
     const copy = make('button','Copy address');
     copy.type = 'button';
     copy.className = 'copy-address';
@@ -42,8 +42,9 @@
     });
   }
 
-  const top = document.querySelector('body > header');
-  const lower = document.querySelector('.deli-footer-credit');
+  // The menu page's header sits inside a wrapper, so it is found by class first.
+  const top = document.querySelector('.wd-header, body > header');
+  const lower = document.querySelector('.wd-footer__credit, .deli-footer-credit');
   if (top && lower) {
     const back = make('a','Back to top ↑');
     back.className = 'counter-back';
@@ -99,7 +100,7 @@
   }
   function menu() {
     return request ||= Promise.all([
-      getIndex(), window.DeliDiscovery || load('discovery.js?v=20261120-52')
+      getIndex(), window.DeliDiscovery || load('discovery.js?v=20261230-1')
     ]).then(([items]) => items).catch(() => { request = null; return null; });
   }
   window.addEventListener('pageshow',e => { if (e.persisted) request = null; });

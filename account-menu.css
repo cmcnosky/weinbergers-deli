@@ -1,3 +1,4 @@
+@layer legacy {
 .account-menu {
   --account-yellow: var(--yellow, #f8cc46);
   --account-maroon: var(--red, #631723);
@@ -191,4 +192,5 @@
   .account-menu {
     display: none !important;
   }
+}
 }

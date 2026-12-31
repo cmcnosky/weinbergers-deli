@@ -1,3 +1,4 @@
+@layer legacy {
 /* The counter menu and shop information share the same masthead on guest pages. */
 .guest-page .guest-utility {padding-block:2px}
 .guest-page .guest-header {padding:6px max(4%,calc((100vw - 1420px)/2));gap:20px;min-height:0}
@@ -272,4 +273,5 @@
  .home-counter-page .guest-hero:is(:not([data-cms-layout]),[data-cms-layout=default]) .hero-sandwich figcaption {
   max-width:482px;
  }
+}
 }

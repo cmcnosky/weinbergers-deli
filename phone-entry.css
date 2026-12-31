@@ -1,3 +1,4 @@
+@layer legacy {
 .phone-page .phone-masthead {
   display:flex; align-items:center; gap:clamp(10px,2vw,30px);
   padding:5px max(4%,calc((100% - 1150px)/2));
@@ -50,4 +51,5 @@ body.phone-page .phone-label { margin:8px 0 0; color:var(--red); font-size:calc(
   .phone-page .phone-masthead { padding-inline:10px; gap:6px; }
   .phone-brand img { width:clamp(90px,25.8vw,106px); }
   .phone-masthead nav a, .phone-masthead .account-menu__toggle { padding-inline:8px; font-size:.9rem; }
+}
 }

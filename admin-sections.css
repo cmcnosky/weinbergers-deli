@@ -1,3 +1,4 @@
+@layer legacy {
 /* Strong, consistent section boundaries for the private staff workspaces. */
 
 .staff-body .board-heading {
@@ -204,4 +205,5 @@
   .login-page #account-login-form > label {
     border-top-width: 2px;
   }
+}
 }

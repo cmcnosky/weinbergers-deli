@@ -1,3 +1,4 @@
+@layer legacy {
 /* Shared counter navigation. The deli's editable palette supplies the ink,
    paper and button colors. The ordering screen keeps its own task controls. */
 @media screen {
@@ -277,4 +278,5 @@
   }
   :is(.guest-page .guest-header,.expansion-page .expansion-header):has(.account-menu) > nav > a[data-in-more]:not([hidden]) { display:none; }
   header > .account-menu .account-menu__toggle { min-width:70px; }
+}
 }
