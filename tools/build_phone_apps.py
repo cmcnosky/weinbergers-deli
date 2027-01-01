@@ -35,7 +35,7 @@ for slug, (platform, card) in PLATFORMS.items():
     html = html.replace('href="#menu"', 'href="' + url + '#menu"')
     html = html.replace('src="assets/weinbergers-logo-smooth.svg"', 'src="assets/apps-logo-official-512.png" data-app-logo="" srcset="APP_LOGO_SRCSET" sizes="(max-width: 360px) 138px, 156px"')
     html = html.replace('<span class="bag-label" data-cms-field="mobile-header-9">YOUR ORDER</span>', '<span class="bag-label" data-cms-field="mobile-header-9" data-short-bag-label>Bag</span>')
-    html = html.replace('<details class="menu-tools" open>', '<button class="app-builder" disabled data-product="custom-build-your-own">Build your own sandwich <span aria-hidden="true">→</span></button><details class="menu-tools">')
+    html = html.replace('<details class="menu-tools" open>', '<button class="app-builder" disabled data-product="custom-build-your-own">Build your own <span aria-hidden="true">→</span></button><details class="menu-tools">')
     html = html.replace('<h2 id="section-title">The menu</h2>', '<h1 id="section-title">The menu</h1>')
     html = html.replace('aria-label="Mobile navigation"', 'aria-label="App navigation"')
     html = re.sub(r'<button data-action="compare"><span aria-hidden="true">⇄</span>Compare .*?</button>', '', html)
@@ -43,8 +43,8 @@ for slug, (platform, card) in PLATFORMS.items():
     html = html.replace('</head>', '<link rel="stylesheet" href="apps/phone-drag-scroll-v1.css"/><script defer src="apps/phone-drag-scroll-v1.js"></script></head>')
     if slug == "android":
         html = html.replace("apps/route-v4.js", "apps/route-v3.js")
-    # Both late styles must win over the platform rules, in the same order.
-    final_css = re.search(r'(<link[^>]*href="lunch\.css[^"]*"[^>]*><link[^>]*href="sections\.css[^"]*"[^>]*>\s*)', html)[0]
+    # Preserve the shared layout rules after both platform styles.
+    final_css = re.search(r'(<link[^>]*href="lunch\.css[^"]*"[^>]*><link[^>]*href="sections\.css[^"]*"[^>]*>\s*<link[^>]*href="spacing\.css[^"]*"[^>]*>\s*)', html)[0]
     html = html.replace(final_css, '').replace('</head>', final_css + '</head>')
     target = ROOT / 'apps' / slug / filename
     # Keep the ?v= that tools/sync_versions.py gave the app-only files, so regenerating changes nothing.

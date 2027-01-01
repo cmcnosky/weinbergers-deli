@@ -408,7 +408,18 @@ function addProduct(keepOnly=false){
  const state=Deli.selectionState(activeProduct,ids);
  if(state.pendingPrice)discoveryEvent('price_confirmation');
  if(state.pendingAvailability)discoveryEvent('availability_confirmation');
- bagSave();close();toast(state.requiresConfirmation?`Saved. Price or availability will be confirmed ${confirmWhen()}.`:editIndex===null?'Added to your order.':'Your order is updated.');
+ // Adding the first item can bring the order sidebar into the desktop grid.
+ // Keep the sandwich the customer just chose at the same height on the screen.
+ const card = editIndex === null && cart.length === 1 && document.body.classList.contains('menu-page')
+   ? lastFocus?.closest?.('#products .product') : null;
+ const position = card?.getBoundingClientRect();
+ bagSave();
+ close();
+ if (position && position.bottom > 0 && position.top < innerHeight && card.isConnected) {
+   const shift = card.getBoundingClientRect().top - position.top;
+   if (Math.abs(shift) > 1) window.scrollBy({top: shift, behavior: 'instant'});
+ }
+ toast(state.requiresConfirmation?`Saved. Price or availability will be confirmed ${confirmWhen()}.`:editIndex===null?'Added to your order.':'Your order is updated.');
 }
 
 function persistUsuals(next,message){
